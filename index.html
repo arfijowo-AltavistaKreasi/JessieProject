@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Jessie Page Builder — Perakit Halaman Novel Ilustrasi</title>
+  <meta name="description" content="Rakit halaman novel ilustrasi dari template final: header episode, foto utama, narasi, dialog, dan nomor halaman. Semua diproses di browser.">
+  <meta name="theme-color" content="#0c0a08">
+  <meta name="color-scheme" content="dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Jessie Builder">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&amp;family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400;1,600&amp;family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&amp;family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&amp;family=Lora:ital,wght@0,400;0,600;0,700;1,400;1,600&amp;family=Merriweather:ital,wght@0,400;0,700;1,400&amp;family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#editorCol">Lewati ke editor</a>
+
+  <!-- Ikon SVG -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-5-5L5 20"/></symbol>
+    <symbol id="i-layout" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M3 9h18M9 21V9"/></symbol>
+    <symbol id="i-type" viewBox="0 0 24 24"><path d="M4 7V5h16v2M12 5v14M9 19h6"/></symbol>
+    <symbol id="i-text" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="3.5" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="3.5" cy="18" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 2.8 19.5h18.4L12 4Z"/><path d="M12 9.5v4.5M12 17h.01"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12m0 0 5-5m-5 5-5-5M4 20h16"/></symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6.5 7l.8 12.2A1.8 1.8 0 0 0 9.1 21h5.8a1.8 1.8 0 0 0 1.8-1.8L17.5 7M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 4v6h6"/><path d="M5.5 15a8 8 0 1 0 .7-7.5L4 10"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14m0 0-6-6m6 6 6-6"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L18.5 9.5a2.12 2.12 0 0 0-3-3L5 17v3Z"/><path d="m13.5 6.5 3 3"/></symbol>
+    <symbol id="i-install" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-align-left" viewBox="0 0 24 24"><path d="M4 6h16M4 11h11M4 16h16M4 21h8"/></symbol>
+    <symbol id="i-align-justify" viewBox="0 0 24 24"><path d="M4 6h16M4 11h16M4 16h16M4 21h16"/></symbol>
+    <symbol id="i-zoom-in" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M8 11h6M11 8v6"/></symbol>
+    <symbol id="i-zoom-out" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M8 11h6"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Jessie Page Builder">
+      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+        <defs>
+          <linearGradient id="brandGold" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#f0d27a"/>
+            <stop offset=".5" stop-color="#c9a227"/>
+            <stop offset="1" stop-color="#9c7a1a"/>
+          </linearGradient>
+        </defs>
+        <rect x="2" y="2" width="44" height="44" rx="13" fill="url(#brandGold)"/>
+        <rect x="3.5" y="3.5" width="41" height="41" rx="11.5" fill="none" stroke="rgba(255,244,212,.5)" stroke-width="1"/>
+        <path d="M18 11h15v19.2c0 4.3-3.3 6.8-7.8 6.8-3.4 0-6-1.5-7.1-4.2l3.4-1.7c.7 1.5 1.7 2.3 3.2 2.3 2 0 3.1-1.2 3.1-3.3V16.8h-5.1z" fill="#16120d"/>
+        <path d="M36 8.2 37.7 12l3.8 1.7-3.8 1.7L36 19.2l-1.7-3.8-3.8-1.7 3.8-1.7z" fill="#16120d" opacity=".88"/>
+      </svg>
+      <span class="brand-text">
+        <span class="brand-kicker">Novel Ilustrasi</span>
+        <span class="brand-name">Jessie <em>Page Builder</em></span>
+      </span>
+    </a>
+    <div class="topbar-actions">
+      <span class="save-state" id="saveState" role="status" title="Semua data tersimpan di perangkat ini">
+        <span class="save-dot" aria-hidden="true"></span>
+        <span class="save-state-text" id="saveStateText">Tersimpan lokal</span>
+      </span>
+      <button class="btn btn-outline btn-sm install-btn" id="installBtn" type="button" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#i-install"></use></svg><span>Pasang</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- PRATINJAU -->
+    <aside class="preview-col" id="previewCol" aria-label="Pratinjau halaman">
+      <section class="preview-panel" aria-labelledby="previewTitle">
+        <div class="preview-head">
+          <div class="preview-title-wrap">
+            <span class="live-dot" aria-hidden="true"></span>
+            <h2 id="previewTitle">Pratinjau Langsung</h2>
+          </div>
+          <a class="queue-chip" id="queueChip" href="#antrean" aria-label="Lihat antrean halaman">
+            <svg class="icon" aria-hidden="true"><use href="#i-list"></use></svg>
+            <span><span id="queueChipCount">0</span> antrean</span>
+          </a>
+        </div>
+
+        <div class="preview-stage" id="previewStage">
+          <div class="canvas-wrap" id="canvasWrap">
+            <canvas id="previewCanvas" width="2500" height="3125" role="img" aria-label="Pratinjau halaman novel"></canvas>
+            <div class="photo-guide" id="photoGuide" hidden>
+              <button type="button" id="photoGuideBtn" aria-label="Unggah foto utama ke area gambar">
+                <svg class="icon" aria-hidden="true"><use href="#i-image"></use></svg>
+                <strong>Area foto 2:1</strong>
+                <small>Ketuk untuk unggah foto</small>
+              </button>
+            </div>
+            <div class="photo-hit" id="photoHit" hidden tabindex="0" role="application" title="Geser untuk memindahkan foto. Cubit atau gulir untuk zoom." aria-label="Atur posisi foto. Geser untuk memindahkan, cubit atau gulir untuk zoom, tombol panah untuk menggeser."></div>
+            <div class="preview-empty" id="previewEmpty">
+              <div class="preview-empty-card">
+                <span class="preview-empty-icon" aria-hidden="true"><svg class="icon"><use href="#i-layout"></use></svg></span>
+                <strong>Mulai dari template</strong>
+                <p>Unggah template halaman final. Kami menyiapkan ruang header, foto, teks, dan nomor halaman untukmu.</p>
+                <button class="btn btn-primary btn-sm" id="emptyUploadBtn" type="button">
+                  <svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg>Pilih Template
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="preview-messages">
+          <div class="overflow-alert" id="overflowAlert" role="alert" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+            <div>
+              <strong>Teks melewati area halaman</strong>
+              <span>Kurangi teks atau perkecil ukuran font sebelum menambah ke antrean.</span>
+            </div>
+          </div>
+          <p class="preview-hint" id="previewHint">Unggah template untuk memulai.</p>
+        </div>
+
+        <div class="preview-actions">
+          <button class="btn btn-outline btn-sm" id="exportCurrentBtn" type="button" disabled>
+            <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg><span>Unduh PNG</span>
+          </button>
+          <span class="preview-meta" id="previewMeta">Referensi 2500 × 3125 px</span>
+        </div>
+      </section>
+    </aside>
+
+    <!-- EDITOR -->
+    <div class="editor-col" id="editorCol" tabindex="-1">
+      <section class="welcome-strip" aria-labelledby="welcomeTitle">
+        <p class="welcome-eyebrow">Ruang kerja</p>
+        <h1 class="welcome-title" id="welcomeTitle">Susun halaman, <em>tanpa menyentuh template.</em></h1>
+        <p class="welcome-text">Template final menjadi latar yang tidak bisa diubah. Tugasmu hanya mengisi header, foto, teks, dan nomor halaman — semuanya diproses di perangkat ini.</p>
+      </section>
+
+      <!-- 01 TEMPLATE -->
+      <section class="card template-card" aria-labelledby="templateTitle">
+        <div class="card-head">
+          <span class="card-step" aria-hidden="true">01</span>
+          <div>
+            <h2 id="templateTitle">Template Halaman</h2>
+            <p>Template dipakai apa adanya sebagai latar. Bingkai, ornamen, logo, dan footer tidak dapat diedit dari sini.</p>
+          </div>
+        </div>
+
+        <input type="file" id="templateInput" class="sr-only" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" tabindex="-1" aria-hidden="true">
+        <div class="template-area" id="templateArea">
+          <div class="dropzone" id="templateDropzone" role="button" tabindex="0" aria-label="Pilih atau letakkan file template PNG, JPG, atau WebP">
+            <span class="dropzone-icon" aria-hidden="true"><svg class="icon"><use href="#i-upload"></use></svg></span>
+            <div class="dropzone-copy">
+              <strong>Letakkan template di sini</strong>
+              <span>atau ketuk untuk memilih file · PNG, JPG, WebP</span>
+            </div>
+          </div>
+          <div class="template-loaded" id="templateLoaded" hidden>
+            <span class="file-badge" aria-hidden="true"><svg class="icon"><use href="#i-layout"></use></svg></span>
+            <div class="file-info">
+              <strong id="templateName">—</strong>
+              <span id="templateMeta">—</span>
+            </div>
+            <button class="btn btn-outline btn-sm" id="replaceTemplateBtn" type="button">Ganti Template</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 HEADER -->
+      <section class="card" aria-labelledby="headerTitle">
+        <div class="card-head">
+          <span class="card-step" aria-hidden="true">02</span>
+          <div>
+            <h2 id="headerTitle">Header Episode</h2>
+            <p>Header yang sama dipakai untuk seluruh halaman episode. Isinya tidak terhapus saat halaman masuk antrean.</p>
+          </div>
+        </div>
+
+        <div class="field-grid two">
+          <label class="field" for="headerLabelInput">
+            <span>Label episode</span>
+            <input type="text" id="headerLabelInput" class="uppercase-input" maxlength="48" placeholder="EPISODE 01" autocomplete="off" spellcheck="false" enterkeyhint="next">
+          </label>
+          <label class="field" for="headerTitleInput">
+            <span>Judul episode</span>
+            <input type="text" id="headerTitleInput" maxlength="160" placeholder="Nama yang Tidak Boleh Disebut" autocomplete="off" enterkeyhint="done">
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-copy">
+            <strong>Tampilkan header</strong>
+            <span>Nonaktifkan untuk menyembunyikan header pada halaman ini saja.</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="showHeaderToggle" checked aria-label="Tampilkan header di halaman ini">
+            <span class="switch-track" aria-hidden="true"></span>
+          </label>
+        </div>
+
+        <div class="subhead">
+          <span>Warna header</span>
+          <small>Samakan persis dengan emas dan krem pada footer template.</small>
+        </div>
+        <div class="color-picker-grid">
+          <label class="color-field">
+            <span class="color-swatch" style="--swatch:#C9A227">
+              <input type="color" id="headerLabelColor" value="#C9A227" aria-label="Warna label episode">
+            </span>
+            <span>
+              <small>Label episode</small>
+              <strong id="headerLabelColorHex">#C9A227</strong>
+            </span>
+          </label>
+          <label class="color-field">
+            <span class="color-swatch" style="--swatch:#EEE4CD">
+              <input type="color" id="headerTitleColor" value="#EEE4CD" aria-label="Warna judul episode">
+            </span>
+            <span>
+              <small>Judul episode</small>
+              <strong id="headerTitleColorHex">#EEE4CD</strong>
+            </span>
+          </label>
+        </div>
+
+        <div class="slider-grid two-col header-sliders">
+          <div class="range-field">
+            <div class="range-head">
+              <label for="headerLabelSizeRange">Ukuran label episode</label>
+              <output id="headerLabelSizeValue" for="headerLabelSizeRange">38 px</output>
+            </div>
+            <input type="range" id="headerLabelSizeRange" min="24" max="56" step="1" value="38">
+          </div>
+          <div class="range-field">
+            <div class="range-head">
+              <label for="headerTitleSizeRange">Ukuran judul episode</label>
+              <output id="headerTitleSizeValue" for="headerTitleSizeRange">84 px</output>
+            </div>
+            <input type="range" id="headerTitleSizeRange" min="52" max="112" step="1" value="84">
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 ISI HALAMAN -->
+      <section class="card" aria-labelledby="contentTitle">
+        <div class="card-head">
+          <span class="card-step" aria-hidden="true">03</span>
+          <div>
+            <h2 id="contentTitle">Isi Halaman</h2>
+            <p>Foto, narasi, dialog, dan nomor halaman untuk halaman yang sedang dikerjakan.</p>
+          </div>
+        </div>
+
+        <div class="subhead subhead-first">
+          <span>Foto utama</span>
+          <small>Bingkai 2000 × 1000 px pada referensi · rasio 2:1 · mode cover, tidak pernah diregangkan.</small>
+        </div>
+        <input type="file" id="photoInput" class="sr-only" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" tabindex="-1" aria-hidden="true">
+        <div class="dropzone dropzone-sm" id="photoDropzone" role="button" tabindex="0" aria-label="Pilih foto utama PNG, JPG, atau WebP">
+          <span class="dropzone-icon dropzone-icon-sm" aria-hidden="true"><svg class="icon"><use href="#i-image"></use></svg></span>
+          <div class="dropzone-copy">
+            <strong>Pilih foto utama</strong>
+            <span>PNG, JPG, WebP · foto mengisi bingkai tanpa mengubah rasio</span>
+          </div>
+        </div>
+
+        <div class="photo-loaded" id="photoLoaded" hidden>
+          <div class="photo-file-row">
+            <img id="photoThumb" class="photo-thumb" alt="" width="64" height="46">
+            <div class="file-info">
+              <strong id="photoName">—</strong>
+              <span id="photoMeta">—</span>
+            </div>
+            <div class="photo-file-actions">
+              <button class="btn btn-outline btn-xs" id="replacePhotoBtn" type="button">Ganti</button>
+              <button class="icon-btn danger" id="removePhotoBtn" type="button" aria-label="Hapus foto utama" title="Hapus foto">
+                <svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg>
+              </button>
+            </div>
+          </div>
+          <div class="zoom-row">
+            <button class="icon-btn" id="zoomOutBtn" type="button" aria-label="Perkecil foto" title="Perkecil">
+              <svg class="icon" aria-hidden="true"><use href="#i-zoom-out"></use></svg>
+            </button>
+            <input type="range" id="zoomSlider" min="100" max="400" step="1" value="100" aria-label="Zoom foto">
+            <output id="zoomValue" for="zoomSlider">100%</output>
+            <button class="icon-btn" id="zoomInBtn" type="button" aria-label="Perbesar foto" title="Perbesar">
+              <svg class="icon" aria-hidden="true"><use href="#i-zoom-in"></use></svg>
+            </button>
+          </div>
+          <div class="photo-tools-row">
+            <p class="hint-inline">
+              <svg class="icon" aria-hidden="true"><use href="#i-image"></use></svg>
+              <span>Geser foto di pratinjau. Cubit di HP atau gulir di desktop untuk zoom.</span>
+            </p>
+            <button class="btn btn-ghost btn-xs" id="resetPhotoBtn" type="button" disabled>
+              <svg class="icon" aria-hidden="true"><use href="#i-reset"></use></svg>Reset posisi
+            </button>
+          </div>
+        </div>
+
+        <div class="field field-spaced">
+          <div class="label-row">
+            <label for="narrationInput">Narasi</label>
+            <span class="hint">Baris baru dipertahankan.</span>
+          </div>
+          <textarea id="narrationInput" rows="5" placeholder="Tulis narasi halaman di sini…" spellcheck="true"></textarea>
+        </div>
+
+        <div class="dialog-head">
+          <strong>Dialog</strong>
+          <span>Tambahkan satu blok untuk setiap tokoh yang berbicara.</span>
+        </div>
+        <div class="dialog-list" id="dialogList"></div>
+        <button class="btn btn-dashed" id="addDialogBtn" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>Tambah dialog
+        </button>
+
+        <div class="page-number-row">
+          <label class="field page-number-field" for="pageNumberInput">
+            <span>Nomor halaman</span>
+            <input type="number" id="pageNumberInput" min="1" max="9999" step="1" inputmode="numeric" value="1" placeholder="1">
+          </label>
+          <p class="field-hint">Nomor otomatis naik setelah halaman ditambahkan. Kamu tetap bisa mengubahnya.</p>
+        </div>
+      </section>
+
+      <!-- 04 TIPOGRAFI -->
+      <section class="card" aria-labelledby="typeTitle">
+        <div class="card-head">
+          <span class="card-step" aria-hidden="true">04</span>
+          <div>
+            <h2 id="typeTitle">Tipografi &amp; Warna</h2>
+            <p>Font utama berlaku untuk header, narasi, dialog, dan nomor halaman.</p>
+          </div>
+        </div>
+
+        <label class="field" for="fontSelect">
+          <span>Font utama</span>
+          <div class="select-wrap">
+            <select id="fontSelect">
+              <option value="Playfair Display">Playfair Display</option>
+              <option value="EB Garamond" selected>EB Garamond</option>
+              <option value="Lora">Lora</option>
+              <option value="Merriweather">Merriweather</option>
+              <option value="Crimson Pro">Crimson Pro</option>
+              <option value="Libre Baskerville">Libre Baskerville</option>
+              <option value="Cormorant Garamond">Cormorant Garamond</option>
+              <option value="Source Serif 4">Source Serif 4</option>
+            </select>
+            <svg class="icon select-chevron" aria-hidden="true"><use href="#i-chevron"></use></svg>
+          </div>
+        </label>
+        <p class="font-sample" id="fontSample" aria-hidden="true">Setiap nama menyimpan satu cerita. — Aa Bb Cc 123</p>
+
+        <div class="slider-grid two-col type-sliders">
+          <div class="range-field">
+            <div class="range-head">
+              <label for="narrationSizeRange">Ukuran font narasi</label>
+              <output id="narrationSizeValue" for="narrationSizeRange">42 px</output>
+            </div>
+            <input type="range" id="narrationSizeRange" min="28" max="64" step="1" value="42">
+          </div>
+          <div class="range-field">
+            <div class="range-head">
+              <label for="dialogSizeRange">Ukuran font dialog</label>
+              <output id="dialogSizeValue" for="dialogSizeRange">36 px</output>
+            </div>
+            <input type="range" id="dialogSizeRange" min="26" max="60" step="1" value="36">
+          </div>
+          <div class="range-field">
+            <div class="range-head">
+              <label for="lineHeightRange">Jarak baris</label>
+              <output id="lineHeightValue" for="lineHeightRange">1,55×</output>
+            </div>
+            <input type="range" id="lineHeightRange" min="120" max="200" step="5" value="155">
+          </div>
+          <div class="range-field">
+            <div class="range-head">
+              <label for="pageNumberSizeRange">Ukuran nomor halaman</label>
+              <output id="pageNumberSizeValue" for="pageNumberSizeRange">34 px</output>
+            </div>
+            <input type="range" id="pageNumberSizeRange" min="24" max="56" step="1" value="34">
+          </div>
+        </div>
+
+        <fieldset class="choice-group">
+          <legend>Warna teks</legend>
+          <div class="swatch-options">
+            <label class="swatch-option is-selected">
+              <input type="radio" name="textColor" value="#EEE4CD" checked>
+              <span class="swatch-dot" style="--dot:#EEE4CD" aria-hidden="true"></span>Krem
+            </label>
+            <label class="swatch-option">
+              <input type="radio" name="textColor" value="#FFFFFF">
+              <span class="swatch-dot" style="--dot:#FFFFFF" aria-hidden="true"></span>Putih
+            </label>
+            <label class="swatch-option">
+              <input type="radio" name="textColor" value="#C9A227">
+              <span class="swatch-dot" style="--dot:#C9A227" aria-hidden="true"></span>Emas
+            </label>
+            <label class="swatch-option">
+              <input type="radio" name="textColor" value="#101010">
+              <span class="swatch-dot" style="--dot:#101010" aria-hidden="true"></span>Hitam
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="choice-group">
+          <legend>Perataan narasi</legend>
+          <div class="segmented">
+            <label class="segment is-selected">
+              <input type="radio" name="narrativeAlign" value="left" checked>
+              <svg class="icon" aria-hidden="true"><use href="#i-align-left"></use></svg>Kiri
+            </label>
+            <label class="segment">
+              <input type="radio" name="narrativeAlign" value="justify">
+              <svg class="icon" aria-hidden="true"><use href="#i-align-justify"></use></svg>Justify
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="toggle-row toggle-row-last">
+          <div class="toggle-copy">
+            <strong>Pemisah emas</strong>
+            <span>Garis tipis dengan belah ketupat kecil di antara narasi dan dialog.</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="separatorToggle" checked aria-label="Tampilkan pemisah emas">
+            <span class="switch-track" aria-hidden="true"></span>
+          </label>
+        </div>
+      </section>
+
+      <div class="add-bar" id="addBar">
+        <div class="add-info">
+          <strong id="addReadyText">Template belum diunggah</strong>
+          <span id="addHelpText">Unggah template terlebih dahulu, lalu isi halaman dan tambahkan ke antrean.</span>
+        </div>
+        <button class="btn btn-primary btn-lg" id="addToQueueBtn" type="button" disabled>
+          <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg><span>Tambah ke Antrean</span>
+        </button>
+      </div>
+
+      <!-- 05 ANTREAN -->
+      <section class="card queue-card" id="antrean" aria-labelledby="queueTitle">
+        <div class="queue-head">
+          <div class="card-head">
+            <span class="card-step" aria-hidden="true">05</span>
+            <div>
+              <h2 id="queueTitle">Antrean Halaman</h2>
+              <p>Halaman tersimpan di perangkat ini. Ekspor satu per satu atau sekaligus sebagai ZIP berisi PNG resolusi penuh.</p>
+            </div>
+          </div>
+          <div class="queue-head-actions">
+            <button class="btn btn-ghost btn-xs danger-text" id="clearQueueBtn" type="button" hidden>Kosongkan</button>
+          </div>
+        </div>
+
+        <div class="queue-empty" id="queueEmpty">
+          <span class="queue-empty-icon" aria-hidden="true"><svg class="icon"><use href="#i-archive"></use></svg></span>
+          <strong>Antrean masih kosong</strong>
+          <p>Halaman yang kamu tambahkan akan muncul di sini, siap diekspor menjadi PNG.</p>
+        </div>
+
+        <ol class="queue-list" id="queueList" hidden aria-live="polite"></ol>
+
+        <div class="queue-footer" id="queueFooter" hidden>
+          <div class="queue-summary">
+            <strong id="queueSummary">0 halaman siap</strong>
+            <small>Nama file mengikuti nomor halaman. PNG diekspor pada ukuran penuh template.</small>
+          </div>
+          <button class="btn btn-primary btn-md" id="exportAllBtn" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg><span>Ekspor Semua (.zip)</span>
+          </button>
+        </div>
+      </section>
+
+      <footer class="app-footer">
+        <span>Jessie Page Builder</span>
+        <span>Semua proses dan data tinggal di perangkatmu.</span>
+      </footer>
+    </div>
+  </main>
+
+  <dialog class="modal" id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+    <form method="dialog">
+      <span class="modal-icon" aria-hidden="true"><svg class="icon"><use href="#i-trash"></use></svg></span>
+      <h2 id="confirmTitle">Hapus halaman?</h2>
+      <p id="confirmMessage">Halaman akan dihapus dari antrean.</p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost btn-sm" value="cancel" type="submit">Batal</button>
+        <button class="btn btn-danger btn-sm" id="confirmOkBtn" value="confirm" type="submit">Hapus</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast-region" id="toastRegion" role="status" aria-live="polite" aria-atomic="false"></div>
+
+  <noscript>
+    <div class="noscript-note">Jessie Page Builder membutuhkan JavaScript untuk merakit dan mengekspor halaman. Aktifkan JavaScript di browser, lalu muat ulang halaman ini.</div>
+  </noscript>
+
+  <script src="assets/render.js"></script>
+  <script src="assets/zip.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
