@@ -427,23 +427,41 @@
 <span class="card-step" aria-hidden="true">05</span>
 <div>
 <h2 id="queueTitle">Antrean Halaman</h2>
-<p>Halaman tersimpan di perangkat ini. Ekspor satu per satu atau sekaligus sebagai ZIP berisi PNG resolusi penuh.</p>
+<p>Halaman tersimpan di perangkat ini. Ekspor satu per satu atau sekaligus sebagai ZIP berisi gambar resolusi penuh.</p>
 </div>
 </div>
 <div class="queue-head-actions">
 <button class="btn btn-ghost btn-xs danger-text" id="clearQueueBtn" type="button" hidden>Kosongkan</button>
 </div>
 </div>
+<div class="export-settings">
+<label class="field export-name-field" for="exportFileName">
+<span>Nama file</span>
+<input type="text" id="exportFileName" maxlength="64" value="Jessie_Halaman" placeholder="Jessie_Halaman" autocomplete="off" spellcheck="false">
+</label>
+<label class="field export-format-field" for="exportFormat">
+<span>Format ekspor</span>
+<div class="select-wrap">
+<select id="exportFormat">
+<option value="png" selected>PNG</option>
+<option value="jpg">JPG</option>
+<option value="webp">WebP</option>
+</select>
+<svg class="icon select-chevron" aria-hidden="true"><use href="#i-chevron"></use></svg>
+</div>
+</label>
+<p class="field-hint export-settings-hint">Nomor halaman ditambahkan otomatis. Berkas ZIP memakai nama file ini.</p>
+</div>
 <div class="queue-empty" id="queueEmpty">
 <span class="queue-empty-icon" aria-hidden="true"><svg class="icon"><use href="#i-archive"></use></svg></span>
 <strong>Antrean masih kosong</strong>
-<p>Halaman yang kamu tambahkan akan muncul di sini, siap diekspor menjadi PNG.</p>
+<p>Halaman yang kamu tambahkan akan muncul di sini, siap diekspor.</p>
 </div>
 <ol class="queue-list" id="queueList" hidden aria-live="polite"></ol>
 <div class="queue-footer" id="queueFooter" hidden>
 <div class="queue-summary">
 <strong id="queueSummary">0 halaman siap</strong>
-<small>Nama file mengikuti nomor halaman. PNG diekspor pada ukuran penuh template.</small>
+<small>Nomor halaman ditambahkan ke nama file. Gambar diekspor pada ukuran penuh template.</small>
 </div>
 <button class="btn btn-primary btn-md" id="exportAllBtn" type="button">
 <svg class="icon" aria-hidden="true"><use href="#i-archive"></use></svg><span>Ekspor Semua (.zip)</span>
