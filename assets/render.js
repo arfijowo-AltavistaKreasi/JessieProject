@@ -8,7 +8,7 @@
   const REF_W = 2500;
   const REF_H = 3125;
   const MIN_ZOOM = 1;
-  const MAX_ZOOM = 4;
+  const MAX_ZOOM = 2.5;
   const FALLBACK_FONT = 'Georgia, "Times New Roman", serif';
 
   const FONTS = [
@@ -256,7 +256,7 @@
       const d = rawDialogs[i] || {};
       const name = String(d.name == null ? '' : d.name).trim();
       const body = String(d.text == null ? '' : d.text).trim();
-      if (name || body) dialogs.push({ name, text: body });
+      if (name || body) dialogs.push({ name, body });
     }
 
     if (dialogs.length > 0) {
