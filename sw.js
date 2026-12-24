@@ -1,7 +1,7 @@
 /* Jessie Page Builder — service worker
  * Naikkan CACHE_VERSION setiap ada perubahan file apa pun.
  */
-const CACHE_VERSION = 9;
+const CACHE_VERSION = 10;
 const CACHE_NAME = `jessie-builder-v${CACHE_VERSION}`;
 
 const APP_SHELL = [
