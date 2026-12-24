@@ -9,6 +9,9 @@
   const REF_H = 3125;
   const MIN_ZOOM = 1;
   const MAX_ZOOM = 2.5;
+  // Kalibrasi area foto dalam koordinat referensi 2500 x 3125.
+  // Diukur dari tepi dalam garis bingkai template (1790 x 2240): x=202, y=377, w=1386, h=719.
+  const DEFAULT_PHOTO_FRAME = Object.freeze({ x: 282.12, y: 525.95, w: 1935.75, h: 1003.07 });
   const FALLBACK_FONT = 'Georgia, "Times New Roman", serif';
 
   const FONTS = [
@@ -52,16 +55,28 @@
     return Promise.all(loads).catch(() => []);
   }
 
+  function resolvePhotoFrame(photoFrame) {
+    const f = photoFrame && typeof photoFrame === 'object' ? photoFrame : {};
+    const x = Number(f.x), y = Number(f.y), w = Number(f.w), h = Number(f.h);
+    return {
+      x: Number.isFinite(x) ? x : DEFAULT_PHOTO_FRAME.x,
+      y: Number.isFinite(y) ? y : DEFAULT_PHOTO_FRAME.y,
+      w: Number.isFinite(w) && w > 0 ? w : DEFAULT_PHOTO_FRAME.w,
+      h: Number.isFinite(h) && h > 0 ? h : DEFAULT_PHOTO_FRAME.h
+    };
+  }
+
   // Koordinat layout untuk ukuran template W x H.
-  // sx = skala horizontal, sy = skala vertikal. Bingkai foto dikunci 2:1.
-  function getMetrics(W, H) {
+  // sx = skala horizontal, sy = skala vertikal. Area foto memakai kalibrasi yang diskalakan proporsional.
+  function getMetrics(W, H, photoFrame) {
     const sx = W / REF_W;
     const sy = H / REF_H;
+    const f = resolvePhotoFrame(photoFrame);
     const frame = {
-      x: 250 * sx,
-      y: 585 * sy,
-      w: 2000 * sx,
-      h: 1000 * sx
+      x: f.x * sx,
+      y: f.y * sy,
+      w: f.w * sx,
+      h: f.h * sy
     };
     const text = {
       x: 275 * sx,
@@ -518,7 +533,7 @@
   }
 
   // Gambar satu halaman penuh ke ctx. Penyusun memanggil fungsi ini untuk pratinjau, thumbnail, dan ekspor.
-  function renderPage(ctx, page, templateImg, photoImg, W, H) {
+  function renderPage(ctx, page, templateImg, photoImg, W, H, photoFrame) {
     ctx.save();
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
@@ -530,7 +545,7 @@
       drawPlaceholderBase(ctx, W, H);
     }
 
-    const m = getMetrics(W, H);
+    const m = getMetrics(W, H, photoFrame);
 
     drawHeader(ctx, page, m);
 
@@ -561,10 +576,12 @@
     REF_H,
     MIN_ZOOM,
     MAX_ZOOM,
+    DEFAULT_PHOTO_FRAME,
     FONTS,
     clamp,
     fontString,
     ensureFont,
+    resolvePhotoFrame,
     getMetrics,
     getPhotoGeometry,
     wrapText,

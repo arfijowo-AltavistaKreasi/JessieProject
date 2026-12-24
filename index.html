@@ -98,7 +98,7 @@
 <div class="photo-guide" id="photoGuide" hidden>
 <button type="button" id="photoGuideBtn" aria-label="Unggah foto utama ke area gambar">
 <svg class="icon" aria-hidden="true"><use href="#i-image"></use></svg>
-<strong>Area foto 2:1</strong>
+<strong>Area foto</strong>
 <small>Ketuk untuk unggah foto</small>
 </button>
 </div>
@@ -249,7 +249,7 @@
 </div>
 <div class="subhead subhead-first">
 <span>Foto utama</span>
-<small>Bingkai 2000 × 1000 px pada referensi · rasio 2:1 · mode cover, tidak pernah diregangkan.</small>
+<small>Area foto mengikuti kalibrasi bingkai template · mode cover, tidak pernah diregangkan.</small>
 </div>
 <input type="file" id="photoInput" class="sr-only" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" tabindex="-1" aria-hidden="true">
 <div class="dropzone dropzone-sm" id="photoDropzone" role="button" tabindex="0" aria-label="Pilih foto utama PNG, JPG, atau WebP">
@@ -288,9 +288,40 @@
 <svg class="icon" aria-hidden="true"><use href="#i-image"></use></svg>
 <span>Geser foto di pratinjau. Cubit di HP atau gulir di desktop untuk zoom.</span>
 </p>
-<button class="btn btn-ghost btn-xs" id="resetPhotoBtn" type="button" disabled>
+  <button class="btn btn-ghost btn-xs" id="resetPhotoBtn" type="button" disabled>
 <svg class="icon" aria-hidden="true"><use href="#i-reset"></use></svg>Reset posisi
 </button>
+</div>
+</div>
+<div class="calibration-area">
+<div class="calibration-actions">
+<button class="btn btn-ghost btn-xs" id="calibrationToggleBtn" type="button" aria-expanded="false" aria-controls="calibrationPanel">
+<svg class="icon" aria-hidden="true"><use href="#i-layout"></use></svg><span>Kalibrasi Area Foto</span>
+</button>
+<button class="btn btn-ghost btn-xs" id="resetCalibrationBtn" type="button">
+<svg class="icon" aria-hidden="true"><use href="#i-reset"></use></svg><span>Reset Kalibrasi</span>
+</button>
+</div>
+<div class="calibration-panel" id="calibrationPanel" hidden>
+<p class="hint-inline">Atur tepi foto agar menempel ke sisi dalam bingkai template. Nilai tersimpan di browser dan dipakai untuk pratinjau serta ekspor.</p>
+<div class="calibration-grid">
+<div class="calibration-field">
+<div class="calibration-head"><label for="calX">Posisi X</label><output id="calXVal" for="calX">282,1 px</output></div>
+<input type="range" id="calX" min="0" max="2500" step="0.1" value="282.12">
+</div>
+<div class="calibration-field">
+<div class="calibration-head"><label for="calY">Posisi Y</label><output id="calYVal" for="calY">526 px</output></div>
+<input type="range" id="calY" min="0" max="3125" step="0.1" value="525.95">
+</div>
+<div class="calibration-field">
+<div class="calibration-head"><label for="calW">Lebar</label><output id="calWVal" for="calW">1935,8 px</output></div>
+<input type="range" id="calW" min="20" max="2500" step="0.1" value="1935.75">
+</div>
+<div class="calibration-field">
+<div class="calibration-head"><label for="calH">Tinggi</label><output id="calHVal" for="calH">1003,1 px</output></div>
+<input type="range" id="calH" min="20" max="3125" step="0.1" value="1003.07">
+</div>
+</div>
 </div>
 </div>
 <div class="field field-spaced">
@@ -309,11 +340,22 @@
 <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>Tambah dialog
 </button>
 <div class="page-number-row">
-<label class="field page-number-field" for="pageNumberInput">
-<span>Nomor halaman</span>
+<div class="page-number-field">
+<label class="field" for="pageNumberInput"><span>Nomor halaman</span></label>
+<div class="page-number-stepper">
+<button class="page-number-step-btn" id="pageNumberMinusBtn" type="button" aria-label="Kurangi nomor halaman" title="Kurangi nomor halaman">
+<svg class="icon" aria-hidden="true"><use href="#i-minus"></use></svg>
+</button>
 <input type="text" id="pageNumberInput" inputmode="numeric" pattern="[0-9]{3}" maxlength="3" value="001" placeholder="001" autocomplete="off" spellcheck="false">
-</label>
+<button class="page-number-step-btn" id="pageNumberPlusBtn" type="button" aria-label="Tambah nomor halaman" title="Tambah nomor halaman">
+<svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+</button>
+</div>
+</div>
+<div class="page-number-notes">
 <p class="field-hint">Nomor otomatis naik setelah halaman ditambahkan. Kamu tetap bisa mengubahnya.</p>
+<p class="field-hint page-number-warning" id="pageNumberWarning" role="alert" hidden></p>
+</div>
 </div>
 </section>
 <section class="card" aria-labelledby="typeTitle">
