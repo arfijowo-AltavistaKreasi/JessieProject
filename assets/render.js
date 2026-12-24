@@ -256,7 +256,7 @@
       const d = rawDialogs[i] || {};
       const name = String(d.name == null ? '' : d.name).trim();
       const body = String(d.text == null ? '' : d.text).trim();
-      if (name || body) dialogs.push({ name, body });
+      if (name || body) dialogs.push({ name, text: body });
     }
 
     if (dialogs.length > 0) {

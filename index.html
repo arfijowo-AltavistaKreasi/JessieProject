@@ -164,6 +164,12 @@
 </div>
 <button class="btn btn-outline btn-sm" id="replaceTemplateBtn" type="button">Ganti Template</button>
 </div>
+<div class="template-version-row">
+<button class="btn btn-ghost btn-sm" id="restoreTemplateBtn" type="button" disabled>
+<svg class="icon" aria-hidden="true"><use href="#i-reset"></use></svg><span>Gunakan versi sebelumnya</span>
+</button>
+<span class="hint-inline" id="restoreTemplateHint">Belum ada versi sebelumnya.</span>
+</div>
 </div>
 </section>
 <section class="card" aria-labelledby="headerTitle">
@@ -221,17 +227,15 @@
 <div class="slider-grid two-col header-sliders">
 <div class="range-field">
 <div class="range-head">
-<label for="headerLabelSizeRange">Ukuran label episode</label>
-<output id="headerLabelSizeValue" for="headerLabelSizeRange">38 px</output>
+<label for="headerLabelSizeInput">Ukuran label episode (maks. 50 px)</label>
 </div>
-<input type="range" id="headerLabelSizeRange" min="24" max="56" step="1" value="38">
+<input type="number" id="headerLabelSizeInput" min="1" max="50" step="1" value="38" inputmode="numeric">
 </div>
 <div class="range-field">
 <div class="range-head">
-<label for="headerTitleSizeRange">Ukuran judul episode</label>
-<output id="headerTitleSizeValue" for="headerTitleSizeRange">84 px</output>
+<label for="headerTitleSizeInput">Ukuran judul episode (50–100 px)</label>
 </div>
-<input type="range" id="headerTitleSizeRange" min="52" max="112" step="1" value="84">
+<input type="number" id="headerTitleSizeInput" min="50" max="100" step="1" value="84" inputmode="numeric">
 </div>
 </div>
 </section>
@@ -273,7 +277,7 @@
 <button class="icon-btn" id="zoomOutBtn" type="button" aria-label="Perkecil foto" title="Perkecil">
 <svg class="icon" aria-hidden="true"><use href="#i-zoom-out"></use></svg>
 </button>
-<input type="range" id="zoomSlider" min="100" max="400" step="1" value="100" aria-label="Zoom foto">
+<input type="range" id="zoomSlider" min="100" max="250" step="1" value="100" aria-label="Zoom foto">
 <output id="zoomValue" for="zoomSlider">100%</output>
 <button class="icon-btn" id="zoomInBtn" type="button" aria-label="Perbesar foto" title="Perbesar">
 <svg class="icon" aria-hidden="true"><use href="#i-zoom-in"></use></svg>
@@ -307,7 +311,7 @@
 <div class="page-number-row">
 <label class="field page-number-field" for="pageNumberInput">
 <span>Nomor halaman</span>
-<input type="number" id="pageNumberInput" min="1" max="9999" step="1" inputmode="numeric" value="1" placeholder="1">
+<input type="text" id="pageNumberInput" inputmode="numeric" pattern="[0-9]{3}" maxlength="3" value="001" placeholder="001" autocomplete="off" spellcheck="false">
 </label>
 <p class="field-hint">Nomor otomatis naik setelah halaman ditambahkan. Kamu tetap bisa mengubahnya.</p>
 </div>
@@ -340,31 +344,33 @@
 <div class="slider-grid two-col type-sliders">
 <div class="range-field">
 <div class="range-head">
-<label for="narrationSizeRange">Ukuran font narasi</label>
-<output id="narrationSizeValue" for="narrationSizeRange">42 px</output>
+<label for="narrationSizeInput">Ukuran font narasi (20–50 px)</label>
 </div>
-<input type="range" id="narrationSizeRange" min="28" max="64" step="1" value="42">
-</div>
-<div class="range-field">
-<div class="range-head">
-<label for="dialogSizeRange">Ukuran font dialog</label>
-<output id="dialogSizeValue" for="dialogSizeRange">36 px</output>
-</div>
-<input type="range" id="dialogSizeRange" min="26" max="60" step="1" value="36">
+<input type="number" id="narrationSizeInput" min="20" max="50" step="1" value="42" inputmode="numeric">
 </div>
 <div class="range-field">
 <div class="range-head">
-<label for="lineHeightRange">Jarak baris</label>
-<output id="lineHeightValue" for="lineHeightRange">1,55×</output>
+<label for="dialogSizeInput">Ukuran font dialog (20–50 px)</label>
 </div>
-<input type="range" id="lineHeightRange" min="120" max="200" step="5" value="155">
+<input type="number" id="dialogSizeInput" min="20" max="50" step="1" value="36" inputmode="numeric">
 </div>
 <div class="range-field">
 <div class="range-head">
-<label for="pageNumberSizeRange">Ukuran nomor halaman</label>
-<output id="pageNumberSizeValue" for="pageNumberSizeRange">34 px</output>
+<label for="lineHeightSelect">Jarak baris</label>
 </div>
-<input type="range" id="pageNumberSizeRange" min="24" max="56" step="1" value="34">
+<select id="lineHeightSelect">
+<option value="1">1,00×</option>
+<option value="1.25">1,25×</option>
+<option value="1.5" selected>1,50×</option>
+<option value="1.75">1,75×</option>
+<option value="2">2,00×</option>
+</select>
+</div>
+<div class="range-field">
+<div class="range-head">
+<label for="pageNumberSizeInput">Ukuran nomor halaman (20–50 px)</label>
+</div>
+<input type="number" id="pageNumberSizeInput" min="20" max="50" step="1" value="34" inputmode="numeric">
 </div>
 </div>
 <fieldset class="choice-group">
@@ -446,6 +452,17 @@
 <option value="png" selected>PNG</option>
 <option value="jpg">JPG</option>
 <option value="webp">WebP</option>
+</select>
+<svg class="icon select-chevron" aria-hidden="true"><use href="#i-chevron"></use></svg>
+</div>
+</label>
+<label class="field export-resolution-field" for="exportResolution">
+<span>Resolusi ekspor</span>
+<div class="select-wrap">
+<select id="exportResolution">
+<option value="2500x3125" selected>2500 × 3125 (asli)</option>
+<option value="2400x3000">2400 × 3000</option>
+<option value="2000x2500">2000 × 2500</option>
 </select>
 <svg class="icon select-chevron" aria-hidden="true"><use href="#i-chevron"></use></svg>
 </div>
