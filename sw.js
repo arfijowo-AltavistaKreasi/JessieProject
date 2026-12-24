@@ -1,17 +1,23 @@
 /* Jessie Page Builder — service worker
  * Naikkan CACHE_VERSION setiap ada perubahan file apa pun.
  */
-const CACHE_VERSION = 8;
+const CACHE_VERSION = 9;
 const CACHE_NAME = `jessie-builder-v${CACHE_VERSION}`;
 
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
-  './assets/styles.css',
+  './assets/styles-1.css',
+  './assets/styles-2.css',
+  './assets/styles-3.css',
   './assets/render.js',
   './assets/zip.js',
-  './assets/app.js',
+  './assets/app-part1.js',
+  './assets/app-part2.js',
+  './assets/app-part3.js',
+  './assets/app-part4.js',
+  './assets/app-part5.js',
   './icons/favicon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
