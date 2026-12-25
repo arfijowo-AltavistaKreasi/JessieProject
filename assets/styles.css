@@ -878,3 +878,17 @@ input[type="range"]:disabled { opacity: 0.4; cursor: not-allowed; }
   .calibration-grid { grid-template-columns: 1fr; }
   .page-number-notes { flex-basis: 100%; }
 }
+
+/* Mode halaman, Full Photo, dan narasi bawah */
+#previewCanvas { touch-action: pan-y; }
+.page-mode-card .card-step .icon,
+.page-mode-card .card-step svg { width: 17px; height: 17px; }
+.choice-group-first { margin-top: 0; }
+.toggle-row-first { margin-top: 0; padding-top: 4px; }
+.segmented-wide { display: flex; flex-wrap: wrap; width: 100%; }
+.segmented-wide .segment { flex: 1 1 130px; justify-content: center; }
+.full-photo-panel { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.full-photo-grid { display: grid; grid-template-columns: 1fr; gap: 2px; }
+.full-photo-panel .field-hint { margin-top: 8px; max-width: 48ch; }
+.full-photo-panel .segment .swatch-dot { width: 14px; height: 14px; }
+.bottom-narration-card { border-color: rgba(201, 162, 39, 0.28); }

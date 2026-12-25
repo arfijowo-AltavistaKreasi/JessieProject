@@ -139,6 +139,53 @@
 <h1 class="welcome-title" id="welcomeTitle">Susun halaman, <em>tanpa menyentuh template.</em></h1>
 <p class="welcome-text">Template final menjadi latar yang tidak bisa diubah. Tugasmu hanya mengisi header, foto, teks, dan nomor halaman — semuanya diproses di perangkat ini.</p>
 </section>
+<section class="card page-mode-card" aria-labelledby="pageModeTitle">
+<div class="card-head">
+<span class="card-step" aria-hidden="true"><svg class="icon"><use href="#i-layout"></use></svg></span>
+<div>
+<h2 id="pageModeTitle">Mode Halaman</h2>
+<p>Pilih susunan halaman. Standard memakai header, foto, narasi, dan dialog. Full Photo memakai satu foto besar 4:5 dengan footer dan nomor halaman tetap tampil.</p>
+</div>
+</div>
+<fieldset class="choice-group choice-group-first">
+<legend>Mode halaman</legend>
+<div class="segmented segmented-wide">
+<label class="segment is-selected">
+<input type="radio" name="pageMode" value="standard" checked>Standard
+</label>
+<label class="segment">
+<input type="radio" name="pageMode" value="full">
+<svg class="icon" aria-hidden="true"><use href="#i-image"></use></svg>Full Photo
+</label>
+</div>
+</fieldset>
+<div class="full-photo-panel" id="fullPhotoPanel" hidden>
+<p class="hint-inline"><svg class="icon" aria-hidden="true"><use href="#i-image"></use></svg><span>Area foto Full Photo berukuran 4:5, terpusat, dan tetap. Header, narasi, dan dialog disembunyikan.</span></p>
+<div class="full-photo-grid">
+<fieldset class="choice-group">
+<legend>Mode isi foto</legend>
+<div class="segmented">
+<label class="segment is-selected"><input type="radio" name="fullPhotoFill" value="fill" checked>Fill</label>
+<label class="segment"><input type="radio" name="fullPhotoFill" value="fit">Fit</label>
+</div>
+<p class="field-hint">Fill memenuhi seluruh area dan memotong bagian berlebih. Fit menampilkan seluruh foto tanpa memotong.</p>
+</fieldset>
+<fieldset class="choice-group" id="fullPhotoBgGroup" hidden>
+<legend>Warna latar (mode Fit)</legend>
+<div class="segmented">
+<label class="segment is-selected"><input type="radio" name="fullPhotoBg" value="black" checked><span class="swatch-dot" style="--dot:#000000" aria-hidden="true"></span>Hitam</label>
+<label class="segment"><input type="radio" name="fullPhotoBg" value="white"><span class="swatch-dot" style="--dot:#FFFFFF" aria-hidden="true"></span>Putih</label>
+</div>
+</fieldset>
+</div>
+<div class="photo-tools-row">
+<p class="hint-inline"><svg class="icon" aria-hidden="true"><use href="#i-zoom-in"></use></svg><span>Unggah foto di bagian Isi Halaman. Cubit di pratinjau atau pakai slider zoom, lalu geser foto dengan satu jari di dalam area.</span></p>
+<button class="btn btn-ghost btn-xs" id="resetZoomBtn" type="button" disabled>
+<svg class="icon" aria-hidden="true"><use href="#i-reset"></use></svg><span>Reset Zoom</span>
+</button>
+</div>
+</div>
+</section>
 <section class="card template-card" aria-labelledby="templateTitle">
 <div class="card-head">
 <span class="card-step" aria-hidden="true">01</span>
@@ -355,6 +402,93 @@
 <div class="page-number-notes">
 <p class="field-hint">Nomor otomatis naik setelah halaman ditambahkan. Kamu tetap bisa mengubahnya.</p>
 <p class="field-hint page-number-warning" id="pageNumberWarning" role="alert" hidden></p>
+</div>
+</div>
+</section>
+<section class="card" aria-labelledby="bottomNarrationTitle">
+<div class="card-head">
+<span class="card-step" aria-hidden="true"><svg class="icon"><use href="#i-text"></use></svg></span>
+<div>
+<h2 id="bottomNarrationTitle">Narasi Bawah</h2>
+<p>Kartu emas opsional di atas footer, juga tampil di mode Full Photo. Teks dibersihkan setelah halaman masuk antrean; pengaturan tetap tersimpan.</p>
+</div>
+</div>
+<div class="toggle-row toggle-row-first">
+<div class="toggle-copy">
+<strong>Add Bottom Narration</strong>
+<span>Nonaktifkan untuk menyembunyikan kartu tanpa menyisakan ruang kosong.</span>
+</div>
+<label class="switch">
+<input type="checkbox" id="bottomNarrationToggle" aria-label="Tambahkan narasi bawah di atas footer">
+<span class="switch-track" aria-hidden="true"></span>
+</label>
+</div>
+<div id="bottomNarrationFields">
+<div class="field field-spaced">
+<div class="label-row">
+<label for="bottomNarrationInput">Teks narasi bawah</label>
+<span class="hint">Baris dibungkus otomatis. Kartu memanjang ke atas.</span>
+</div>
+<textarea id="bottomNarrationInput" rows="3" placeholder="Tulis narasi bawah di sini…" spellcheck="true"></textarea>
+<p class="field-hint page-number-warning" id="bottomNarrationWarning" role="alert" hidden></p>
+</div>
+<fieldset class="choice-group">
+<legend>Posisi kartu</legend>
+<div class="segmented">
+<label class="segment"><input type="radio" name="bottomNarrationPosition" value="left">Kiri</label>
+<label class="segment"><input type="radio" name="bottomNarrationPosition" value="center">Tengah</label>
+<label class="segment is-selected"><input type="radio" name="bottomNarrationPosition" value="right" checked>Kanan</label>
+</div>
+</fieldset>
+<label class="field field-spaced" for="bottomNarrationFont">
+<span>Font narasi bawah</span>
+<div class="select-wrap">
+<select id="bottomNarrationFont">
+<option value="EB Garamond" selected>EB Garamond</option>
+<option value="Playfair Display">Playfair Display</option>
+<option value="Lora">Lora</option>
+<option value="Crimson Pro">Crimson Pro</option>
+<option value="Cormorant Garamond">Cormorant Garamond</option>
+</select>
+<svg class="icon select-chevron" aria-hidden="true"><use href="#i-chevron"></use></svg>
+</div>
+</label>
+<div class="range-field field-spaced">
+<div class="range-head">
+<label for="bottomNarrationSize">Ukuran font (skala ekspor 2000 × 2500, 32–72 px)</label>
+<output id="bottomNarrationSizeVal" for="bottomNarrationSize">44 px</output>
+</div>
+<input type="range" id="bottomNarrationSize" min="32" max="72" step="1" value="44">
+</div>
+<fieldset class="choice-group">
+<legend>Perataan teks</legend>
+<div class="segmented">
+<label class="segment is-selected"><input type="radio" name="bottomNarrationAlign" value="right" checked>Kanan</label>
+<label class="segment"><input type="radio" name="bottomNarrationAlign" value="justify">Justify</label>
+</div>
+</fieldset>
+<fieldset class="choice-group">
+<legend>Warna teks</legend>
+<div class="swatch-options">
+<label class="swatch-option is-selected">
+<input type="radio" name="bottomNarrationColor" value="black" checked>
+<span class="swatch-dot" style="--dot:#17120D" aria-hidden="true"></span>Hitam
+</label>
+<label class="swatch-option">
+<input type="radio" name="bottomNarrationColor" value="burgundy">
+<span class="swatch-dot" style="--dot:#5A1220" aria-hidden="true"></span>Marun
+</label>
+</div>
+</fieldset>
+<div class="toggle-row">
+<div class="toggle-copy">
+<strong>Huruf miring</strong>
+<span>Italic untuk teks narasi bawah.</span>
+</div>
+<label class="switch">
+<input type="checkbox" id="bottomNarrationItalic" aria-label="Huruf miring untuk narasi bawah">
+<span class="switch-track" aria-hidden="true"></span>
+</label>
 </div>
 </div>
 </section>

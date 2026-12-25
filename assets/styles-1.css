@@ -110,3 +110,7 @@ img,canvas,svg{max-width:100%}
 .template-area.is-busy{opacity:.55;pointer-events:none}
 .dropzone{display:flex;align-items:center;gap:12px;width:100%;padding:15px 13px;border:1.5px dashed rgba(201,162,39,.4);border-radius:14px;background:#c9a2270b;color:var(--text);text-align:left;cursor:pointer;transition:border-color .2s ease,background .2s ease,transform .2s ease}
 .dropzone:hover,.dropzone:focus-visible,.template-area.is-dragging .dropzone,.template-area.is-dragging .template-loaded{border-color:var(--gold-bright);background:#c9a22718}
+.template-area.is-dragging .template-loaded{border-style:dashed}
+.dropzone.is-busy{opacity:.55;pointer-events:none}
+.dropzone-sm{padding:12px;border-radius:13px;border-color:#eee4cd33;background:#08070542}
+.dropzone-sm:hover{border-color:#c9a22799;background:#c9a22712}

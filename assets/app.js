@@ -17,6 +17,7 @@
   const DEFAULT_PHOTO_FRAME = Object.freeze({ x: 282.12, y: 525.95, w: 1935.75, h: 1003.07 });
   const ALLOWED_MIME = new Set(['image/png', 'image/jpeg', 'image/webp']);
   const TEXT_COLORS = ['#EEE4CD', '#FFFFFF', '#C9A227', '#101010'];
+  const BOTTOM_NARRATION_FONTS = ['EB Garamond', 'Playfair Display', 'Lora', 'Crimson Pro', 'Cormorant Garamond'];
   const EXPORT_FORMATS = Object.freeze({
     png: { mime: 'image/png', ext: 'png', label: 'PNG', quality: undefined },
     jpg: { mime: 'image/jpeg', ext: 'jpg', label: 'JPG', quality: 0.92 },
@@ -38,7 +39,17 @@
     headerTitleColor: '#EEE4CD',
     exportFormat: 'png',
     exportFileName: 'Jessie_Halaman',
-    exportResolution: '2500x3125'
+    exportResolution: '2500x3125',
+    pageMode: 'standard',
+    fullPhotoFill: 'fill',
+    fullPhotoBg: 'black',
+    bottomNarrationEnabled: false,
+    bottomNarrationFont: 'EB Garamond',
+    bottomNarrationSize: 44,
+    bottomNarrationColor: 'black',
+    bottomNarrationAlign: 'right',
+    bottomNarrationItalic: false,
+    bottomNarrationPosition: 'right'
   });
 
   const els = {};
@@ -46,6 +57,8 @@
     settings: { ...DEFAULT_SETTINGS },
     header: { show: true, label: '', title: '' },
     narration: '',
+    bottomNarrationText: '',
+    pageMode: 'standard',
     dialogs: [],
     pageNumber: '001',
     photo: null,
@@ -100,7 +113,10 @@
     'addReadyText', 'addHelpText', 'addToQueueBtn', 'queueEmpty', 'queueList', 'queueFooter',
     'queueSummary', 'exportAllBtn', 'clearQueueBtn', 'confirmDialog', 'confirmTitle',
     'confirmMessage', 'confirmOkBtn', 'toastRegion', 'exportFormat', 'exportFileName',
-    'exportResolution', 'restoreTemplateBtn', 'restoreTemplateHint'
+    'exportResolution', 'restoreTemplateBtn', 'restoreTemplateHint',
+    'fullPhotoPanel', 'fullPhotoBgGroup', 'resetZoomBtn', 'bottomNarrationToggle',
+    'bottomNarrationInput', 'bottomNarrationWarning', 'bottomNarrationFont',
+    'bottomNarrationSize', 'bottomNarrationSizeVal', 'bottomNarrationItalic'
   ];
 
   function cacheElements() {
@@ -246,7 +262,17 @@
       exportFormat: EXPORT_FORMATS[r.exportFormat] ? r.exportFormat : DEFAULT_SETTINGS.exportFormat,
       exportFileName: sanitizeExportFileName(r.exportFileName),
       exportResolution: ['2500x3125', '2400x3000', '2000x2500'].includes(r.exportResolution)
-        ? r.exportResolution : DEFAULT_SETTINGS.exportResolution
+        ? r.exportResolution : DEFAULT_SETTINGS.exportResolution,
+      pageMode: r.pageMode === 'full' ? 'full' : 'standard',
+      fullPhotoFill: r.fullPhotoFill === 'fit' ? 'fit' : 'fill',
+      fullPhotoBg: r.fullPhotoBg === 'white' ? 'white' : 'black',
+      bottomNarrationEnabled: r.bottomNarrationEnabled === true,
+      bottomNarrationFont: BOTTOM_NARRATION_FONTS.includes(r.bottomNarrationFont) ? r.bottomNarrationFont : DEFAULT_SETTINGS.bottomNarrationFont,
+      bottomNarrationSize: Math.round(clampNumber(r.bottomNarrationSize, 32, 72, DEFAULT_SETTINGS.bottomNarrationSize)),
+      bottomNarrationColor: r.bottomNarrationColor === 'burgundy' ? 'burgundy' : 'black',
+      bottomNarrationAlign: r.bottomNarrationAlign === 'justify' ? 'justify' : 'right',
+      bottomNarrationItalic: r.bottomNarrationItalic === true,
+      bottomNarrationPosition: ['left', 'center', 'right'].includes(r.bottomNarrationPosition) ? r.bottomNarrationPosition : 'right'
     };
   }
 
@@ -274,6 +300,35 @@
       headerLabelColor: s.headerLabelColor,
       headerTitleColor: s.headerTitleColor
     };
+  }
+
+  // ---------- Narasi bawah ----------
+  function sanitizeBottomNarration(raw) {
+    const r = raw && typeof raw === 'object' ? raw : {};
+    return {
+      enabled: r.enabled === true,
+      text: typeof r.text === 'string' ? r.text : '',
+      position: ['left', 'center', 'right'].includes(r.position) ? r.position : 'right',
+      font: BOTTOM_NARRATION_FONTS.includes(r.font) ? r.font : 'EB Garamond',
+      size: Math.round(clampNumber(r.size, 32, 72, 44)),
+      color: r.color === 'burgundy' ? 'burgundy' : 'black',
+      align: r.align === 'justify' ? 'justify' : 'right',
+      italic: r.italic === true
+    };
+  }
+
+  function currentBottomNarration() {
+    const s = state.settings;
+    return sanitizeBottomNarration({
+      enabled: s.bottomNarrationEnabled === true,
+      text: state.bottomNarrationText || '',
+      position: s.bottomNarrationPosition,
+      font: s.bottomNarrationFont,
+      size: s.bottomNarrationSize,
+      color: s.bottomNarrationColor,
+      align: s.bottomNarrationAlign,
+      italic: s.bottomNarrationItalic === true
+    });
   }
 
   function iconMarkup(name) {
@@ -517,6 +572,10 @@
       },
       photo: state.photo ? { blob: state.photo.blob, name: state.photo.name, type: state.photo.type } : null,
       photoView: { ...state.photoView },
+      pageMode: state.pageMode === 'full' ? 'full' : 'standard',
+      fullPhotoFill: st.fullPhotoFill === 'fit' ? 'fit' : 'fill',
+      fullPhotoBg: st.fullPhotoBg === 'white' ? 'white' : 'black',
+      bottomNarration: currentBottomNarration(),
       narration: String(state.narration == null ? '' : state.narration),
       dialogs,
       pageNumber: state.pageNumber === '' ? '' : normalizePageNumberText(state.pageNumber, 1),
@@ -532,6 +591,8 @@
       pageNumber: state.pageNumber === '' ? '' : normalizePageNumberText(state.pageNumber, 1),
       photo: state.photo ? { blob: state.photo.blob, name: state.photo.name, type: state.photo.type } : null,
       photoView: { ...state.photoView },
+      pageMode: state.pageMode === 'full' ? 'full' : 'standard',
+      bottomNarration: currentBottomNarration(),
       updatedAt: Date.now()
     };
   }
@@ -689,6 +750,20 @@
       : [emptyDialog()];
     state.pageNumber = draft.pageNumber === '' || draft.pageNumber == null ? '' : normalizePageNumberText(draft.pageNumber, 1);
     state.photoView = sanitizePhotoView(draft.photoView);
+    state.pageMode = draft.pageMode === 'full' ? 'full' : (draft.pageMode === 'standard' ? 'standard' : (state.settings.pageMode === 'full' ? 'full' : 'standard'));
+    state.settings.pageMode = state.pageMode;
+    state.bottomNarrationText = '';
+    if (draft.bottomNarration && typeof draft.bottomNarration === 'object') {
+      const bn = sanitizeBottomNarration(draft.bottomNarration);
+      state.bottomNarrationText = bn.text;
+      state.settings.bottomNarrationEnabled = bn.enabled;
+      state.settings.bottomNarrationFont = bn.font;
+      state.settings.bottomNarrationSize = bn.size;
+      state.settings.bottomNarrationColor = bn.color;
+      state.settings.bottomNarrationAlign = bn.align;
+      state.settings.bottomNarrationItalic = bn.italic;
+      state.settings.bottomNarrationPosition = bn.position;
+    }
     revokePhotoUrl(state.photo);
     state.photo = null;
     if (draft.photo && draft.photo.blob instanceof Blob) {
@@ -757,6 +832,10 @@
         settings,
         header,
         photoView: sanitizePhotoView(rec.photoView),
+        pageMode: rec.pageMode === 'full' ? 'full' : 'standard',
+        fullPhotoFill: rec.fullPhotoFill === 'fit' ? 'fit' : 'fill',
+        fullPhotoBg: rec.fullPhotoBg === 'white' ? 'white' : 'black',
+        bottomNarration: sanitizeBottomNarration(rec.bottomNarration),
         pageNumber: normalizePageNumberText(rec.pageNumber, 1),
         narration: String(rec.narration == null ? '' : rec.narration),
         dialogs: Array.isArray(rec.dialogs)
@@ -793,6 +872,20 @@
       const label = input.closest('.segment');
       if (label) label.classList.toggle('is-selected', input.checked);
     });
+    ['pageMode', 'fullPhotoFill', 'fullPhotoBg', 'bottomNarrationPosition', 'bottomNarrationAlign', 'bottomNarrationColor'].forEach((name) => {
+      document.querySelectorAll('input[name="' + name + '"]').forEach((input) => {
+        const label = input.closest('.segment') || input.closest('.swatch-option');
+        if (label) label.classList.toggle('is-selected', input.checked);
+      });
+    });
+  }
+
+  function syncPageModeControls() {
+    const full = state.pageMode === 'full';
+    if (els.fullPhotoPanel) els.fullPhotoPanel.hidden = !full;
+    if (els.fullPhotoBgGroup) els.fullPhotoBgGroup.hidden = state.settings.fullPhotoFill !== 'fit';
+    const calibration = document.querySelector('.calibration-area');
+    if (calibration) calibration.hidden = full;
   }
 
   function applySettingsToControls() {
@@ -825,6 +918,30 @@
     if (els.exportFormat) els.exportFormat.value = s.exportFormat;
     if (els.exportFileName) els.exportFileName.value = s.exportFileName;
     if (els.exportResolution) els.exportResolution.value = s.exportResolution;
+    document.querySelectorAll('input[name="pageMode"]').forEach((input) => {
+      input.checked = input.value === (state.pageMode === 'full' ? 'full' : 'standard');
+    });
+    document.querySelectorAll('input[name="fullPhotoFill"]').forEach((input) => {
+      input.checked = input.value === s.fullPhotoFill;
+    });
+    document.querySelectorAll('input[name="fullPhotoBg"]').forEach((input) => {
+      input.checked = input.value === s.fullPhotoBg;
+    });
+    if (els.bottomNarrationToggle) els.bottomNarrationToggle.checked = s.bottomNarrationEnabled === true;
+    if (els.bottomNarrationFont) els.bottomNarrationFont.value = s.bottomNarrationFont;
+    if (els.bottomNarrationSize) els.bottomNarrationSize.value = String(s.bottomNarrationSize);
+    if (els.bottomNarrationSizeVal) els.bottomNarrationSizeVal.textContent = s.bottomNarrationSize + ' px';
+    if (els.bottomNarrationItalic) els.bottomNarrationItalic.checked = s.bottomNarrationItalic === true;
+    document.querySelectorAll('input[name="bottomNarrationPosition"]').forEach((input) => {
+      input.checked = input.value === s.bottomNarrationPosition;
+    });
+    document.querySelectorAll('input[name="bottomNarrationAlign"]').forEach((input) => {
+      input.checked = input.value === s.bottomNarrationAlign;
+    });
+    document.querySelectorAll('input[name="bottomNarrationColor"]').forEach((input) => {
+      input.checked = input.value === s.bottomNarrationColor;
+    });
+    syncPageModeControls();
     updateExportCurrentLabel();
     syncChoiceClasses();
   }
@@ -837,6 +954,7 @@
 
   function syncTextControls() {
     if (els.narrationInput) els.narrationInput.value = state.narration;
+    if (els.bottomNarrationInput) els.bottomNarrationInput.value = state.bottomNarrationText;
     if (els.pageNumberInput) els.pageNumberInput.value = state.pageNumber === '' ? '' : normalizePageNumberText(state.pageNumber, 1);
     updatePageNumberWarning();
   }
@@ -899,6 +1017,7 @@
     els.zoomOutBtn.disabled = !hasPhoto || zoom <= MIN_ZOOM + 0.001;
     els.zoomInBtn.disabled = !hasPhoto || zoom >= MAX_ZOOM - 0.001;
     els.resetPhotoBtn.disabled = !hasPhoto || (Math.abs(zoom - 1) < 0.001 && Math.abs(state.photoView.offX) < 0.0005 && Math.abs(state.photoView.offY) < 0.0005);
+    if (els.resetZoomBtn) els.resetZoomBtn.disabled = els.resetPhotoBtn.disabled;
   }
 
   function syncPhotoUI() {
@@ -997,7 +1116,7 @@
     if (!els.addReadyText) return;
     if (overflow) {
       els.addReadyText.textContent = 'Teks melewati batas';
-      els.addHelpText.textContent = 'Perkecil ukuran font, kurangi teks, atau pendekkan dialog. Tombol tambah aktif lagi setelah teks muat di area halaman.';
+      els.addHelpText.textContent = 'Perkecil ukuran font, kurangi teks atau narasi bawah, atau pendekkan dialog. Tombol tambah aktif lagi setelah teks muat di area halaman.';
     } else if (!hasTemplate) {
       els.addReadyText.textContent = 'Template belum diunggah';
       els.addHelpText.textContent = 'Unggah template terlebih dahulu, lalu isi halaman dan tambahkan ke antrean.';
@@ -1033,9 +1152,16 @@
     const ctx = canvas.getContext('2d');
     const page = buildPageFromState();
     const result = R.renderPage(ctx, page, tpl ? tpl.img : null, state.photo ? state.photo.img : null, W, H, state.photoFrame);
-    state.overflow = !!result.overflow;
+    state.overflow = !!result.overflow || !!result.bottomNarrationOverflow;
+    if (els.bottomNarrationWarning) {
+      const tooLong = !!(result.bottomNarrationOverflow && page.bottomNarration && page.bottomNarration.enabled && page.bottomNarration.text.trim());
+      els.bottomNarrationWarning.hidden = !tooLong;
+      els.bottomNarrationWarning.textContent = tooLong
+        ? 'Teks narasi bawah terlalu panjang dan melewati batas atas halaman. Kurangi teks atau perkecil ukuran font.'
+        : '';
+    }
 
-    const m = R.getMetrics(W, H, state.photoFrame);
+    const m = R.getMetrics(W, H, state.photoFrame, state.pageMode);
     const showGuide = !!tpl && !state.photo;
     const showHit = !!tpl && !!state.photo;
     if (els.photoGuide) els.photoGuide.hidden = !showGuide;
@@ -1054,7 +1180,9 @@
         ? 'Unggah template untuk memulai.'
         : !state.photo
           ? 'Ketuk area foto di pratinjau untuk menambahkan foto utama.'
-          : 'Geser foto di bingkai untuk mengatur posisi · cubit atau scroll untuk zoom.';
+          : state.pageMode === 'full'
+            ? 'Cubit di pratinjau atau pakai slider zoom. Setelah zoom, geser foto di dalam area.'
+            : 'Geser foto di bingkai untuk mengatur posisi · cubit atau scroll untuk zoom.';
     }
     updateReadiness();
   }
@@ -1069,10 +1197,12 @@
   }
 
   function redrawPreview() {
-    const family = state.settings.font;
-    if (!loadedFonts.has(family)) {
+    const families = new Set([state.settings.font]);
+    if (state.settings.bottomNarrationEnabled) families.add(state.settings.bottomNarrationFont);
+    const pending = Array.from(families).filter((family) => !loadedFonts.has(family));
+    if (pending.length) {
       drawPreviewNow();
-      loadFont(family).then(() => scheduleRedraw());
+      Promise.all(pending.map(loadFont)).then(() => scheduleRedraw());
       return;
     }
     drawPreviewNow();
@@ -1227,8 +1357,8 @@
       queueDraftSave();
       return;
     }
-    const m = R.getMetrics(state.template.width, state.template.height, state.photoFrame);
-    const geo = R.getPhotoGeometry(state.photo, state.photoView, m.frame);
+    const m = R.getMetrics(state.template.width, state.template.height, state.photoFrame, state.pageMode);
+    const geo = R.getPhotoGeometry(state.photo, state.photoView, m.frame, currentPhotoFillMode());
     const drawW = state.photo.width * geo.base * zoom;
     const drawH = state.photo.height * geo.base * zoom;
     const maxX = Math.max(0, (drawW - m.frame.w) / 2);
@@ -1260,8 +1390,12 @@
     return { x: (clientX - rect.left) * (W / rw), y: (clientY - rect.top) * (H / rh) };
   }
 
+  function currentPhotoFillMode() {
+    return state.pageMode === 'full' && state.settings.fullPhotoFill === 'fit' ? 'fit' : 'fill';
+  }
+
   function frameContext() {
-    const m = R.getMetrics(state.template.width, state.template.height, state.photoFrame);
+    const m = R.getMetrics(state.template.width, state.template.height, state.photoFrame, state.pageMode);
     return {
       m,
       frameCx: m.frame.x + m.frame.w / 2,
@@ -1273,7 +1407,7 @@
     const pt = pointers.get(pointerId);
     if (!pt) return null;
     const ctx = frameContext();
-    const geo = R.getPhotoGeometry(state.photo, state.photoView, ctx.m.frame);
+    const geo = R.getPhotoGeometry(state.photo, state.photoView, ctx.m.frame, currentPhotoFillMode());
     return {
       type: 'pan',
       pointerId,
@@ -1292,7 +1426,7 @@
     const a = entries[0][1];
     const b = entries[1][1];
     const ctx = frameContext();
-    const geo = R.getPhotoGeometry(state.photo, state.photoView, ctx.m.frame);
+    const geo = R.getPhotoGeometry(state.photo, state.photoView, ctx.m.frame, currentPhotoFillMode());
     return {
       type: 'pinch',
       aId: entries[0][0],
@@ -1387,7 +1521,7 @@
     if (!state.photo || !state.template) return;
     event.preventDefault();
     const ctx = frameContext();
-    const geo = R.getPhotoGeometry(state.photo, state.photoView, ctx.m.frame);
+    const geo = R.getPhotoGeometry(state.photo, state.photoView, ctx.m.frame, currentPhotoFillMode());
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? els.previewCanvas.getBoundingClientRect().height : 1;
     const factor = Math.exp(-event.deltaY * unit * 0.0015);
     const zoom = clamp(geo.zoom * factor, MIN_ZOOM, MAX_ZOOM);
@@ -1410,7 +1544,7 @@
   function onPhotoKeyDown(event) {
     if (!state.photo || !state.template) return;
     const ctx = frameContext();
-    const geo = R.getPhotoGeometry(state.photo, state.photoView, ctx.m.frame);
+    const geo = R.getPhotoGeometry(state.photo, state.photoView, ctx.m.frame, currentPhotoFillMode());
     const step = 0.08;
     let handled = true;
     if (event.key === 'ArrowLeft') applyOffsets(geo.offX - geo.maxX * step, geo.offY, geo.maxX, geo.maxY);
@@ -1612,6 +1746,10 @@
       header: snapshot.header,
       photo: snapshot.photo,
       photoView: snapshot.photoView,
+      pageMode: snapshot.pageMode,
+      fullPhotoFill: snapshot.fullPhotoFill,
+      fullPhotoBg: snapshot.fullPhotoBg,
+      bottomNarration: snapshot.bottomNarration,
       narration: snapshot.narration,
       dialogs: snapshot.dialogs,
       pageNumber: snapshot.pageNumber,
@@ -1635,6 +1773,8 @@
     state.photo = null;
     state.photoView = { zoom: 1, offX: 0, offY: 0 };
     state.narration = '';
+    // Narasi bawah: teks dibersihkan, pengaturan font/ukuran/warna/posisi tetap tersimpan.
+    state.bottomNarrationText = '';
     state.dialogs = [emptyDialog()];
     state.header.show = true;
     state.pageNumber = computeNextPageNumber(numberText);
@@ -1749,6 +1889,20 @@
       state.photo = createPhotoRuntime(page.photo.blob, page.photo.name, page.photo.type, photoImg);
     }
     state.photoView = sanitizePhotoView(page.photoView);
+    state.pageMode = page.pageMode === 'full' ? 'full' : 'standard';
+    state.settings.pageMode = state.pageMode;
+    state.settings.fullPhotoFill = page.fullPhotoFill === 'fit' ? 'fit' : 'fill';
+    state.settings.fullPhotoBg = page.fullPhotoBg === 'white' ? 'white' : 'black';
+    const loadedNarration = sanitizeBottomNarration(page.bottomNarration);
+    state.bottomNarrationText = loadedNarration.text;
+    state.settings.bottomNarrationEnabled = loadedNarration.enabled;
+    state.settings.bottomNarrationFont = loadedNarration.font;
+    state.settings.bottomNarrationSize = loadedNarration.size;
+    state.settings.bottomNarrationColor = loadedNarration.color;
+    state.settings.bottomNarrationAlign = loadedNarration.align;
+    state.settings.bottomNarrationItalic = loadedNarration.italic;
+    state.settings.bottomNarrationPosition = loadedNarration.position;
+    saveSettings();
     state.narration = page.narration || '';
     state.dialogs = page.dialogs && page.dialogs.length
       ? page.dialogs.map((d) => ({ name: d.name || '', text: d.text || '' }))
@@ -1774,7 +1928,11 @@
     const targetSize = exportResolutionSize();
     const W = targetSize ? targetSize.width : templateRecord.width;
     const H = targetSize ? targetSize.height : templateRecord.height;
-    await loadFont(page.settings.font);
+    const fontLoads = [loadFont(page.settings.font)];
+    if (page.bottomNarration && page.bottomNarration.enabled && page.bottomNarration.text && page.bottomNarration.text.trim()) {
+      fontLoads.push(loadFont(page.bottomNarration.font));
+    }
+    await Promise.all(fontLoads);
     const canvas = document.createElement('canvas');
     canvas.width = W;
     canvas.height = H;
@@ -2319,6 +2477,117 @@
       scheduleGlobalStyleRefresh(false);
     });
 
+    // Mode halaman & Full Photo
+    document.querySelectorAll('input[name="pageMode"]').forEach((input) => {
+      input.addEventListener('change', () => {
+        if (!input.checked) return;
+        state.pageMode = input.value === 'full' ? 'full' : 'standard';
+        state.settings.pageMode = state.pageMode;
+        saveSettings();
+        syncChoiceClasses();
+        syncPageModeControls();
+        queueDraftSave();
+        scheduleRedraw();
+      });
+    });
+    document.querySelectorAll('input[name="fullPhotoFill"]').forEach((input) => {
+      input.addEventListener('change', () => {
+        if (!input.checked) return;
+        state.settings.fullPhotoFill = input.value === 'fit' ? 'fit' : 'fill';
+        state.photoView = { zoom: 1, offX: 0, offY: 0 };
+        saveSettings();
+        syncChoiceClasses();
+        syncPageModeControls();
+        syncZoomUI();
+        queueDraftSave();
+        scheduleRedraw();
+      });
+    });
+    document.querySelectorAll('input[name="fullPhotoBg"]').forEach((input) => {
+      input.addEventListener('change', () => {
+        if (!input.checked) return;
+        state.settings.fullPhotoBg = input.value === 'white' ? 'white' : 'black';
+        saveSettings();
+        syncChoiceClasses();
+        queueDraftSave();
+        scheduleRedraw();
+      });
+    });
+    if (els.resetZoomBtn) els.resetZoomBtn.addEventListener('click', resetPhotoView);
+
+    // Narasi bawah
+    if (els.bottomNarrationToggle) {
+      els.bottomNarrationToggle.addEventListener('change', () => {
+        state.settings.bottomNarrationEnabled = els.bottomNarrationToggle.checked;
+        saveSettings();
+        queueDraftSave();
+        scheduleRedraw();
+      });
+    }
+    if (els.bottomNarrationInput) {
+      els.bottomNarrationInput.addEventListener('input', () => {
+        state.bottomNarrationText = els.bottomNarrationInput.value;
+        queueDraftSave();
+        scheduleRedraw();
+      });
+    }
+    document.querySelectorAll('input[name="bottomNarrationPosition"]').forEach((input) => {
+      input.addEventListener('change', () => {
+        if (!input.checked) return;
+        state.settings.bottomNarrationPosition = ['left', 'center', 'right'].includes(input.value) ? input.value : 'right';
+        syncChoiceClasses();
+        saveSettings();
+        queueDraftSave();
+        scheduleRedraw();
+      });
+    });
+    if (els.bottomNarrationFont) {
+      els.bottomNarrationFont.addEventListener('change', () => {
+        state.settings.bottomNarrationFont = BOTTOM_NARRATION_FONTS.includes(els.bottomNarrationFont.value)
+          ? els.bottomNarrationFont.value : 'EB Garamond';
+        saveSettings();
+        queueDraftSave();
+        scheduleRedraw();
+      });
+    }
+    if (els.bottomNarrationSize) {
+      els.bottomNarrationSize.addEventListener('input', () => {
+        state.settings.bottomNarrationSize = Math.round(clampNumber(els.bottomNarrationSize.value, 32, 72, 44));
+        if (els.bottomNarrationSizeVal) els.bottomNarrationSizeVal.textContent = state.settings.bottomNarrationSize + ' px';
+        saveSettings();
+        queueDraftSave();
+        scheduleRedraw();
+      });
+    }
+    document.querySelectorAll('input[name="bottomNarrationAlign"]').forEach((input) => {
+      input.addEventListener('change', () => {
+        if (!input.checked) return;
+        state.settings.bottomNarrationAlign = input.value === 'justify' ? 'justify' : 'right';
+        syncChoiceClasses();
+        saveSettings();
+        queueDraftSave();
+        scheduleRedraw();
+      });
+    });
+    document.querySelectorAll('input[name="bottomNarrationColor"]').forEach((input) => {
+      input.addEventListener('change', () => {
+        if (!input.checked) return;
+        state.settings.bottomNarrationColor = input.value === 'burgundy' ? 'burgundy' : 'black';
+        syncChoiceClasses();
+        saveSettings();
+        queueDraftSave();
+        scheduleRedraw();
+      });
+    });
+    if (els.bottomNarrationItalic) {
+      els.bottomNarrationItalic.addEventListener('change', () => {
+        state.settings.bottomNarrationItalic = els.bottomNarrationItalic.checked;
+        saveSettings();
+        queueDraftSave();
+        scheduleRedraw();
+      });
+    }
+
     // Tambah & ekspor
     els.addToQueueBtn.addEventListener('click', addToQueue);
     els.exportCurrentBtn.addEventListener('click', exportCurrentPage);
@@ -2388,6 +2657,7 @@
   async function init() {
     cacheElements();
     state.settings = loadSettings();
+    state.pageMode = state.settings.pageMode === 'full' ? 'full' : 'standard';
     state.photoFrame = loadPhotoFrame();
     state.dialogs = [emptyDialog()];
     applySettingsToControls();

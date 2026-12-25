@@ -12,6 +12,22 @@
   // Kalibrasi area foto dalam koordinat referensi 2500 x 3125.
   // Diukur dari tepi dalam garis bingkai template (1790 x 2240): x=202, y=377, w=1386, h=719.
   const DEFAULT_PHOTO_FRAME = Object.freeze({ x: 282.12, y: 525.95, w: 1935.75, h: 1003.07 });
+  // Area foto mode Full Photo: 4:5, terpusat, tetap. Batas bawah di atas footer template.
+  const FULL_PHOTO_FRAME = Object.freeze({ x: 206, y: 130, w: 2088, h: 2610 });
+  // Kartu narasi bawah: koordinat referensi 2500 x 3125, di atas footer (footer mulai ~2780).
+  const BOTTOM_NARRATION = Object.freeze({
+    cardWidth: 1350,
+    areaX: 275,
+    areaWidth: 1950,
+    bottom: 2720,
+    topLimit: 150,
+    paddingX: 56,
+    paddingY: 44,
+    radius: 18,
+    lineHeight: 1.38,
+    colors: Object.freeze({ black: '#17120D', burgundy: '#5A1220' })
+  });
+  const BOTTOM_NARRATION_FONTS = Object.freeze(['EB Garamond', 'Playfair Display', 'Lora', 'Crimson Pro', 'Cormorant Garamond']);
   const FALLBACK_FONT = 'Georgia, "Times New Roman", serif';
 
   const FONTS = [
@@ -68,16 +84,14 @@
 
   // Koordinat layout untuk ukuran template W x H.
   // sx = skala horizontal, sy = skala vertikal. Area foto memakai kalibrasi yang diskalakan proporsional.
-  function getMetrics(W, H, photoFrame) {
+  function getMetrics(W, H, photoFrame, pageMode) {
     const sx = W / REF_W;
     const sy = H / REF_H;
+    const full = pageMode === 'full';
     const f = resolvePhotoFrame(photoFrame);
-    const frame = {
-      x: f.x * sx,
-      y: f.y * sy,
-      w: f.w * sx,
-      h: f.h * sy
-    };
+    const frame = full
+      ? { x: FULL_PHOTO_FRAME.x * sx, y: FULL_PHOTO_FRAME.y * sy, w: FULL_PHOTO_FRAME.w * sx, h: FULL_PHOTO_FRAME.h * sy }
+      : { x: f.x * sx, y: f.y * sy, w: f.w * sx, h: f.h * sy };
     const text = {
       x: 275 * sx,
       y: 1660 * sy,
@@ -95,14 +109,16 @@
       y: 2860 * sy,
       w: 150 * sx
     };
-    return { W, H, sx, sy, frame, text, header, pageNumber };
+    return { W, H, sx, sy, frame, text, header, pageNumber, pageMode: full ? 'full' : 'standard' };
   }
 
-  // Geometri foto: cover + zoom + offset. Offset disimpan ternormalisasi (-1..1).
-  function getPhotoGeometry(photo, view, frame) {
+  // Geometri foto: cover (fill) atau contain (fit) + zoom + offset. Offset disimpan ternormalisasi (-1..1).
+  function getPhotoGeometry(photo, view, frame, fillMode) {
     const nw = (photo && photo.width) || 1;
     const nh = (photo && photo.height) || 1;
-    const base = Math.max(frame.w / nw, frame.h / nh);
+    const base = fillMode === 'fit'
+      ? Math.min(frame.w / nw, frame.h / nh)
+      : Math.max(frame.w / nw, frame.h / nh);
     const zoom = clamp(Number(view && view.zoom) || 1, MIN_ZOOM, MAX_ZOOM);
     const scale = base * zoom;
     const drawW = nw * scale;
@@ -405,22 +421,172 @@
     }
   }
 
+  function getPhotoFillMode(page) {
+    return page && page.pageMode === 'full' && page.fullPhotoFill === 'fit' ? 'fit' : 'fill';
+  }
+
   function drawPhoto(ctx, page, photoImg, m) {
     const frame = m.frame;
     const photoMeta = page.photo || {};
+    const fillMode = getPhotoFillMode(page);
     const geo = getPhotoGeometry(
       { width: photoMeta.width || photoImg.naturalWidth, height: photoMeta.height || photoImg.naturalHeight },
       page.photoView || {},
-      frame
+      frame,
+      fillMode
     );
     ctx.save();
     ctx.beginPath();
     ctx.rect(frame.x, frame.y, frame.w, frame.h);
     ctx.clip();
+    if (fillMode === 'fit') {
+      ctx.fillStyle = page.fullPhotoBg === 'white' ? '#FFFFFF' : '#000000';
+      ctx.fillRect(frame.x, frame.y, frame.w, frame.h);
+    }
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(photoImg, geo.drawX, geo.drawY, geo.drawW, geo.drawH);
     ctx.restore();
+  }
+
+  // ---------- Narasi bawah ----------
+  function sanitizeBottomNarration(raw) {
+    const r = raw && typeof raw === 'object' ? raw : {};
+    const size = Number(r.size);
+    return {
+      enabled: r.enabled === true,
+      text: typeof r.text === 'string' ? r.text : '',
+      position: r.position === 'left' || r.position === 'center' ? r.position : 'right',
+      font: BOTTOM_NARRATION_FONTS.includes(r.font) ? r.font : 'EB Garamond',
+      size: clamp(Math.round(Number.isFinite(size) ? size : 44), 32, 72),
+      color: r.color === 'burgundy' ? 'burgundy' : 'black',
+      align: r.align === 'justify' ? 'justify' : 'right',
+      italic: r.italic === true
+    };
+  }
+
+  function layoutBottomNarration(ctx, page, m) {
+    const bn = sanitizeBottomNarration(page.bottomNarration);
+    if (!bn.enabled) return null;
+    const text = bn.text.replace(/\r\n?/g, '\n').trim();
+    if (!text) return null;
+    const sx = m.sx;
+    const sy = m.sy;
+    // Ukuran font memakai skala ekspor 2000 x 2500, lalu diskalakan proporsional.
+    const fontPx = bn.size * (m.W / 2000);
+    const cardW = BOTTOM_NARRATION.cardWidth * sx;
+    const padX = BOTTOM_NARRATION.paddingX * sx;
+    const padY = BOTTOM_NARRATION.paddingY * sy;
+    const radius = BOTTOM_NARRATION.radius * sx;
+    const areaX = BOTTOM_NARRATION.areaX * sx;
+    const areaW = BOTTOM_NARRATION.areaWidth * sx;
+    const bottom = BOTTOM_NARRATION.bottom * sy;
+    const topLimit = BOTTOM_NARRATION.topLimit * sy;
+    const maxTextW = cardW - padX * 2;
+    const font = fontString(fontPx, 600, bn.italic, bn.font);
+    const wrapped = wrapText(ctx, text, maxTextW, font);
+    const lineHeight = fontPx * BOTTOM_NARRATION.lineHeight;
+    const textH = wrapped.lines.length * lineHeight;
+    const cardH = padY * 2 + textH;
+    const top = bottom - cardH;
+    let x = areaX;
+    if (bn.position === 'center') x = areaX + (areaW - cardW) / 2;
+    else if (bn.position === 'right') x = areaX + areaW - cardW;
+    return {
+      bn,
+      wrapped,
+      font,
+      fontPx,
+      lineHeight,
+      padX,
+      padY,
+      maxTextW,
+      card: { x, y: top, w: cardW, h: cardH, r: radius },
+      overflow: top < topLimit - 0.5,
+      color: BOTTOM_NARRATION.colors[bn.color] || BOTTOM_NARRATION.colors.black
+    };
+  }
+
+  function roundRectPath(ctx, x, y, w, h, r) {
+    const rr = Math.max(0, Math.min(r, w / 2, h / 2));
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+
+  function drawBottomNarration(ctx, page, m) {
+    const layout = layoutBottomNarration(ctx, page, m);
+    if (!layout) return { bottomNarrationOverflow: false, bottomNarration: null };
+    const c = layout.card;
+    const scale = m.sx;
+    ctx.save();
+
+    // Bayangan halus agar kartu menyatu dengan halaman.
+    ctx.save();
+    ctx.shadowColor = 'rgba(20, 8, 10, 0.32)';
+    ctx.shadowBlur = 14 * scale;
+    ctx.shadowOffsetY = 5 * m.sy;
+    roundRectPath(ctx, c.x, c.y, c.w, c.h, c.r);
+    const grad = ctx.createLinearGradient(0, c.y, 0, c.y + c.h);
+    grad.addColorStop(0, '#F6E6B2');
+    grad.addColorStop(0.45, '#E7C878');
+    grad.addColorStop(1, '#C9A23E');
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.restore();
+
+    // Garis tepi marun tipis.
+    roundRectPath(ctx, c.x, c.y, c.w, c.h, c.r);
+    ctx.strokeStyle = '#5A1220';
+    ctx.lineWidth = Math.max(1.5, 2.2 * scale);
+    ctx.stroke();
+
+    // Garis dalam tipis agar terasa seperti ornamen cetak.
+    const inset = 7 * scale;
+    if (c.w > inset * 4 && c.h > inset * 4) {
+      roundRectPath(ctx, c.x + inset, c.y + inset, c.w - inset * 2, c.h - inset * 2, Math.max(2, c.r - inset));
+      ctx.strokeStyle = 'rgba(90, 18, 32, 0.26)';
+      ctx.lineWidth = Math.max(1, 1.1 * scale);
+      ctx.stroke();
+    }
+
+    const bn = layout.bn;
+    ctx.font = layout.font;
+    ctx.fillStyle = layout.color;
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'right';
+    const textLeft = c.x + layout.padX;
+    const textRight = c.x + c.w - layout.padX;
+    const spaceWidth = layout.wrapped.spaceWidth;
+    for (let i = 0; i < layout.wrapped.lines.length; i++) {
+      const line = layout.wrapped.lines[i];
+      if (!line.parts || line.parts.length === 0) continue;
+      const baselineY = c.y + layout.padY + i * layout.lineHeight + layout.lineHeight / 2;
+      const justify = bn.align === 'justify' && !line.isLast && line.parts.length > 1;
+      if (justify) {
+        const gap = justifyGap(line.parts, spaceWidth, layout.maxTextW);
+        let cursor = textLeft;
+        ctx.textAlign = 'left';
+        for (let pi = 0; pi < line.parts.length; pi++) {
+          ctx.fillText(line.parts[pi].text, cursor, baselineY);
+          cursor += line.parts[pi].width + gap;
+        }
+      } else {
+        let text = '';
+        for (let pi = 0; pi < line.parts.length; pi++) {
+          if (pi > 0) text += ' ';
+          text += line.parts[pi].text;
+        }
+        ctx.textAlign = 'right';
+        ctx.fillText(text, textRight, baselineY);
+      }
+    }
+    ctx.restore();
+    return { bottomNarrationOverflow: layout.overflow, bottomNarration: layout };
   }
 
   function drawLine(ctx, op) {
@@ -545,30 +711,44 @@
       drawPlaceholderBase(ctx, W, H);
     }
 
-    const m = getMetrics(W, H, photoFrame);
+    const fullPhoto = page.pageMode === 'full';
+    const m = getMetrics(W, H, photoFrame, fullPhoto ? 'full' : 'standard');
+    let layout = { ops: [], totalHeight: 0, overflow: false };
 
-    drawHeader(ctx, page, m);
+    if (!fullPhoto) {
+      drawHeader(ctx, page, m);
 
-    if (page.photo && photoImg) drawPhoto(ctx, page, photoImg, m);
+      if (page.photo && photoImg) drawPhoto(ctx, page, photoImg, m);
 
-    const layout = layoutPageText(ctx, page, W, H);
-    if (layout.ops.length > 0) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(m.text.x, m.text.y, m.text.w, m.text.h);
-      ctx.clip();
-      for (let i = 0; i < layout.ops.length; i++) {
-        const op = layout.ops[i];
-        if (op.kind === 'line') drawLine(ctx, op);
-        else if (op.kind === 'separator') drawSeparator(ctx, op);
+      layout = layoutPageText(ctx, page, W, H);
+      if (layout.ops.length > 0) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(m.text.x, m.text.y, m.text.w, m.text.h);
+        ctx.clip();
+        for (let i = 0; i < layout.ops.length; i++) {
+          const op = layout.ops[i];
+          if (op.kind === 'line') drawLine(ctx, op);
+          else if (op.kind === 'separator') drawSeparator(ctx, op);
+        }
+        ctx.restore();
       }
-      ctx.restore();
+    } else if (page.photo && photoImg) {
+      drawPhoto(ctx, page, photoImg, m);
     }
+
+    const narrationResult = drawBottomNarration(ctx, page, m);
 
     drawPageNumber(ctx, page, m);
     ctx.restore();
 
-    return { layout, overflow: layout.overflow, totalHeight: layout.totalHeight };
+    return {
+      layout,
+      overflow: !!layout.overflow,
+      totalHeight: layout.totalHeight,
+      bottomNarrationOverflow: !!narrationResult.bottomNarrationOverflow,
+      bottomNarration: narrationResult.bottomNarration
+    };
   }
 
   global.JessieRender = Object.freeze({
@@ -577,6 +757,9 @@
     MIN_ZOOM,
     MAX_ZOOM,
     DEFAULT_PHOTO_FRAME,
+    FULL_PHOTO_FRAME,
+    BOTTOM_NARRATION,
+    BOTTOM_NARRATION_FONTS,
     FONTS,
     clamp,
     fontString,
@@ -586,6 +769,8 @@
     getPhotoGeometry,
     wrapText,
     layoutPageText,
+    sanitizeBottomNarration,
+    layoutBottomNarration,
     renderPage,
     drawPlaceholderBase
   });
