@@ -895,3 +895,5 @@ input[type="range"]:disabled { opacity: 0.4; cursor: not-allowed; }
 .bottom-narration-info { margin-top: 6px; color: var(--gold-bright); font-variant-numeric: tabular-nums; }
 .bottom-narration-info.is-overflow { color: #ffab9f; font-weight: 650; }
 .label-id { color: var(--muted); font-style: normal; font-weight: 500; }
+.segmented + .field-hint, .photo-tools-row + .field-hint { margin-top: 8px; }
+.full-photo-panel > .field-hint { margin-top: 0; }
