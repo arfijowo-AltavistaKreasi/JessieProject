@@ -45,7 +45,7 @@
     fullPhotoBg: 'black',
     bottomNarrationEnabled: false,
     bottomNarrationFont: 'EB Garamond',
-    bottomNarrationSize: 44,
+    bottomNarrationSize: 32,
     bottomNarrationColor: 'black',
     bottomNarrationAlign: 'right',
     bottomNarrationItalic: false,
@@ -310,7 +310,7 @@
       text: typeof r.text === 'string' ? r.text : '',
       position: ['left', 'center', 'right'].includes(r.position) ? r.position : 'right',
       font: BOTTOM_NARRATION_FONTS.includes(r.font) ? r.font : 'EB Garamond',
-      size: Math.round(clampNumber(r.size, 32, 72, 44)),
+      size: Math.round(clampNumber(r.size, 32, 72, 32)),
       color: r.color === 'burgundy' ? 'burgundy' : 'black',
       align: r.align === 'justify' ? 'justify' : 'right',
       italic: r.italic === true
@@ -2552,7 +2552,7 @@
     }
     if (els.bottomNarrationSize) {
       els.bottomNarrationSize.addEventListener('input', () => {
-        state.settings.bottomNarrationSize = Math.round(clampNumber(els.bottomNarrationSize.value, 32, 72, 44));
+        state.settings.bottomNarrationSize = Math.round(clampNumber(els.bottomNarrationSize.value, 32, 72, 32));
         if (els.bottomNarrationSizeVal) els.bottomNarrationSizeVal.textContent = state.settings.bottomNarrationSize + ' px';
         saveSettings();
         queueDraftSave();

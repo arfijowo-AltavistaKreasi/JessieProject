@@ -13,17 +13,17 @@
   // Diukur dari tepi dalam garis bingkai template (1790 x 2240): x=202, y=377, w=1386, h=719.
   const DEFAULT_PHOTO_FRAME = Object.freeze({ x: 282.12, y: 525.95, w: 1935.75, h: 1003.07 });
   // Area foto mode Full Photo: 4:5, terpusat, tetap. Batas bawah di atas footer template.
-  const FULL_PHOTO_FRAME = Object.freeze({ x: 206, y: 130, w: 2088, h: 2610 });
+  const FULL_PHOTO_FRAME = Object.freeze({ x: 250, y: 203, w: 2000, h: 2500 });
   // Kartu narasi bawah: koordinat referensi 2500 x 3125, di atas footer (footer mulai ~2780).
   const BOTTOM_NARRATION = Object.freeze({
-    cardWidth: 1350,
-    areaX: 275,
-    areaWidth: 1950,
-    bottom: 2720,
+    cardWidth: 1300,
+    areaX: 162,
+    areaWidth: 2176,
+    bottom: 2705,
     topLimit: 150,
-    paddingX: 56,
-    paddingY: 44,
-    radius: 18,
+    paddingX: 26,
+    paddingY: 20,
+    radius: 12,
     lineHeight: 1.38,
     colors: Object.freeze({ black: '#17120D', burgundy: '#5A1220' })
   });
@@ -458,7 +458,7 @@
       text: typeof r.text === 'string' ? r.text : '',
       position: r.position === 'left' || r.position === 'center' ? r.position : 'right',
       font: BOTTOM_NARRATION_FONTS.includes(r.font) ? r.font : 'EB Garamond',
-      size: clamp(Math.round(Number.isFinite(size) ? size : 44), 32, 72),
+      size: clamp(Math.round(Number.isFinite(size) ? size : 32), 32, 72),
       color: r.color === 'burgundy' ? 'burgundy' : 'black',
       align: r.align === 'justify' ? 'justify' : 'right',
       italic: r.italic === true
@@ -532,9 +532,9 @@
     ctx.shadowOffsetY = 5 * m.sy;
     roundRectPath(ctx, c.x, c.y, c.w, c.h, c.r);
     const grad = ctx.createLinearGradient(0, c.y, 0, c.y + c.h);
-    grad.addColorStop(0, '#F6E6B2');
-    grad.addColorStop(0.45, '#E7C878');
-    grad.addColorStop(1, '#C9A23E');
+    grad.addColorStop(0, '#F2D078');
+    grad.addColorStop(0.5, '#E1AF45');
+    grad.addColorStop(1, '#C99A2E');
     ctx.fillStyle = grad;
     ctx.fill();
     ctx.restore();
