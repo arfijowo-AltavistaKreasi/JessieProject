@@ -150,10 +150,10 @@
 <fieldset class="choice-group choice-group-first">
 <legend>Mode halaman</legend>
 <div class="segmented segmented-wide">
-<label class="segment is-selected">
+<label class="segment is-selected" title="Susunan halaman biasa: header, foto, narasi, dan dialog.">
 <input type="radio" name="pageMode" value="standard" checked>Standard
 </label>
-<label class="segment">
+<label class="segment" title="Satu foto besar 4:5. Header, narasi, dan dialog disembunyikan.">
 <input type="radio" name="pageMode" value="full">
 <svg class="icon" aria-hidden="true"><use href="#i-image"></use></svg>Full Photo
 </label>
@@ -165,10 +165,10 @@
 <fieldset class="choice-group">
 <legend>Mode isi foto</legend>
 <div class="segmented">
-<label class="segment is-selected"><input type="radio" name="fullPhotoFill" value="fill" checked>Fill</label>
-<label class="segment"><input type="radio" name="fullPhotoFill" value="fit">Fit</label>
+<label class="segment is-selected" title="Foto memenuhi seluruh area; bagian berlebih dipotong."><input type="radio" name="fullPhotoFill" value="fill" checked>Fill (penuh)</label>
+<label class="segment" title="Seluruh foto terlihat tanpa dipotong."><input type="radio" name="fullPhotoFill" value="fit">Fit (utuh)</label>
 </div>
-<p class="field-hint">Fill memenuhi seluruh area dan memotong bagian berlebih. Fit menampilkan seluruh foto tanpa memotong.</p>
+<p class="field-hint">Fill (penuh) memenuhi seluruh area dan memotong bagian berlebih. Fit (utuh) menampilkan seluruh foto tanpa memotong.</p>
 </fieldset>
 <fieldset class="choice-group" id="fullPhotoBgGroup" hidden>
 <legend>Warna latar (mode Fit)</legend>
@@ -180,7 +180,7 @@
 </div>
 <div class="photo-tools-row">
 <p class="hint-inline"><svg class="icon" aria-hidden="true"><use href="#i-zoom-in"></use></svg><span>Unggah foto di bagian Isi Halaman. Cubit di pratinjau atau pakai slider zoom, lalu geser foto dengan satu jari di dalam area.</span></p>
-<button class="btn btn-ghost btn-xs" id="resetZoomBtn" type="button" disabled>
+<button class="btn btn-ghost btn-xs" id="resetZoomBtn" type="button" disabled title="Kembalikan zoom ke 100% dan foto ke tengah" aria-label="Kembalikan zoom ke 100% dan foto ke tengah">
 <svg class="icon" aria-hidden="true"><use href="#i-reset"></use></svg><span>Reset Zoom</span>
 </button>
 </div>
@@ -335,8 +335,8 @@
 <svg class="icon" aria-hidden="true"><use href="#i-image"></use></svg>
 <span>Geser foto di pratinjau. Cubit di HP atau gulir di desktop untuk zoom.</span>
 </p>
-  <button class="btn btn-ghost btn-xs" id="resetPhotoBtn" type="button" disabled>
-<svg class="icon" aria-hidden="true"><use href="#i-reset"></use></svg>Reset posisi
+  <button class="btn btn-ghost btn-xs" id="resetPhotoBtn" type="button" disabled title="Kembalikan posisi dan zoom foto ke awal" aria-label="Kembalikan posisi dan zoom foto ke awal">
+<svg class="icon" aria-hidden="true"><use href="#i-reset"></use></svg>Reset posisi &amp; zoom
 </button>
 </div>
 </div>
@@ -415,8 +415,8 @@
 </div>
 <div class="toggle-row toggle-row-first">
 <div class="toggle-copy">
-<strong>Add Bottom Narration</strong>
-<span>Nonaktifkan untuk menyembunyikan kartu tanpa menyisakan ruang kosong.</span>
+<strong>Add Bottom Narration <em class="label-id">(narasi bawah)</em></strong>
+<span>Aktifkan untuk menampilkan kartu narasi emas di atas footer. Nonaktifkan untuk menyembunyikannya tanpa menyisakan ruang kosong.</span>
 </div>
 <label class="switch">
 <input type="checkbox" id="bottomNarrationToggle" aria-label="Tambahkan narasi bawah di atas footer">
@@ -429,7 +429,8 @@
 <label for="bottomNarrationInput">Teks narasi bawah</label>
 <span class="hint">Baris dibungkus otomatis. Kartu memanjang ke atas.</span>
 </div>
-<textarea id="bottomNarrationInput" rows="3" placeholder="Tulis narasi bawah di sini…" spellcheck="true"></textarea>
+<textarea id="bottomNarrationInput" rows="3" placeholder="Tulis narasi bawah di sini…" spellcheck="true" aria-describedby="bottomNarrationInfo bottomNarrationWarning"></textarea>
+<p class="field-hint bottom-narration-info" id="bottomNarrationInfo" role="status" aria-live="polite" hidden></p>
 <p class="field-hint page-number-warning" id="bottomNarrationWarning" role="alert" hidden></p>
 </div>
 <fieldset class="choice-group">
@@ -463,9 +464,10 @@
 <fieldset class="choice-group">
 <legend>Perataan teks</legend>
 <div class="segmented">
-<label class="segment is-selected"><input type="radio" name="bottomNarrationAlign" value="right" checked>Kanan</label>
-<label class="segment"><input type="radio" name="bottomNarrationAlign" value="justify">Justify</label>
+<label class="segment is-selected" title="Teks rata kanan."><input type="radio" name="bottomNarrationAlign" value="right" checked>Kanan</label>
+<label class="segment" title="Teks rata kiri dan kanan."><input type="radio" name="bottomNarrationAlign" value="justify">Justify</label>
 </div>
+<p class="field-hint">Kanan = teks rata kanan. Justify = teks rata kiri dan kanan.</p>
 </fieldset>
 <fieldset class="choice-group">
 <legend>Warna teks</legend>
@@ -483,7 +485,7 @@
 <div class="toggle-row">
 <div class="toggle-copy">
 <strong>Huruf miring</strong>
-<span>Italic untuk teks narasi bawah.</span>
+<span>Huruf miring (italic) untuk teks narasi bawah.</span>
 </div>
 <label class="switch">
 <input type="checkbox" id="bottomNarrationItalic" aria-label="Huruf miring untuk narasi bawah">

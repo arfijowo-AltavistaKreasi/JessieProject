@@ -115,7 +115,7 @@
     'confirmMessage', 'confirmOkBtn', 'toastRegion', 'exportFormat', 'exportFileName',
     'exportResolution', 'restoreTemplateBtn', 'restoreTemplateHint',
     'fullPhotoPanel', 'fullPhotoBgGroup', 'resetZoomBtn', 'bottomNarrationToggle',
-    'bottomNarrationInput', 'bottomNarrationWarning', 'bottomNarrationFont',
+    'bottomNarrationInput', 'bottomNarrationWarning', 'bottomNarrationInfo', 'bottomNarrationFont',
     'bottomNarrationSize', 'bottomNarrationSizeVal', 'bottomNarrationItalic'
   ];
 
@@ -1160,6 +1160,20 @@
         ? 'Teks narasi bawah terlalu panjang dan melewati batas atas halaman. Kurangi teks atau perkecil ukuran font.'
         : '';
     }
+    if (els.bottomNarrationInfo) {
+      const layout = result.bottomNarration;
+      if (layout && layout.wrapped && layout.lineCount > 0) {
+        els.bottomNarrationInfo.hidden = false;
+        els.bottomNarrationInfo.classList.toggle('is-overflow', !!layout.overflow);
+        els.bottomNarrationInfo.textContent = layout.overflow
+          ? 'Terlalu panjang: ' + layout.lineCount + ' baris, batas ' + layout.maxLines + ' baris. Kurangi teks atau perkecil font.'
+          : layout.lineCount + ' baris · muat (maks. ' + layout.maxLines + ' baris).';
+      } else {
+        els.bottomNarrationInfo.hidden = true;
+        els.bottomNarrationInfo.textContent = '';
+        els.bottomNarrationInfo.classList.remove('is-overflow');
+      }
+    }
 
     const m = R.getMetrics(W, H, state.photoFrame, state.pageMode);
     const showGuide = !!tpl && !state.photo;
@@ -1864,6 +1878,15 @@
       showToast('Template untuk halaman ini tidak ditemukan di penyimpanan.', 'error');
       return;
     }
+    // Konfirmasi sebelum halaman keluar dari antrean, agar tidak salah edit.
+    const num = normalizePageNumberText(page.pageNumber, 1);
+    const ok = await askConfirm({
+      title: 'Edit halaman ' + num + '?',
+      message: 'Halaman ' + num + ' akan dipindahkan dari antrean ke editor. Setelah selesai mengedit, tambahkan lagi halaman ini ke antrean.',
+      confirmLabel: 'Pindahkan ke editor'
+    });
+    if (!ok) return;
+
     let photoImg = page._photoImg || null;
     if (page.photo && page.photo.blob instanceof Blob) {
       if (!photoImg) {

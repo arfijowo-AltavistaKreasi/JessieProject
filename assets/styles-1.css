@@ -114,3 +114,4 @@ img,canvas,svg{max-width:100%}
 .dropzone.is-busy{opacity:.55;pointer-events:none}
 .dropzone-sm{padding:12px;border-radius:13px;border-color:#eee4cd33;background:#08070542}
 .dropzone-sm:hover{border-color:#c9a22799;background:#c9a22712}
+.dropzone-icon{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:12px;background:#c9a2271f;color:var(--gold-bright)}

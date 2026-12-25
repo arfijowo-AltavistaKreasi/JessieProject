@@ -892,3 +892,6 @@ input[type="range"]:disabled { opacity: 0.4; cursor: not-allowed; }
 .full-photo-panel .field-hint { margin-top: 8px; max-width: 48ch; }
 .full-photo-panel .segment .swatch-dot { width: 14px; height: 14px; }
 .bottom-narration-card { border-color: rgba(201, 162, 39, 0.28); }
+.bottom-narration-info { margin-top: 6px; color: var(--gold-bright); font-variant-numeric: tabular-nums; }
+.bottom-narration-info.is-overflow { color: #ffab9f; font-weight: 650; }
+.label-id { color: var(--muted); font-style: normal; font-weight: 500; }

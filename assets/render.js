@@ -489,6 +489,9 @@
     const textH = wrapped.lines.length * lineHeight;
     const cardH = padY * 2 + textH;
     const top = bottom - cardH;
+    const maxCardH = (BOTTOM_NARRATION.bottom - BOTTOM_NARRATION.topLimit) * sy;
+    const maxLines = Math.max(1, Math.floor((maxCardH - padY * 2) / lineHeight));
+    const lineCount = wrapped.lines.length;
     let x = areaX;
     if (bn.position === 'center') x = areaX + (areaW - cardW) / 2;
     else if (bn.position === 'right') x = areaX + areaW - cardW;
@@ -501,6 +504,8 @@
       padX,
       padY,
       maxTextW,
+      lineCount,
+      maxLines,
       card: { x, y: top, w: cardW, h: cardH, r: radius },
       overflow: top < topLimit - 0.5,
       color: BOTTOM_NARRATION.colors[bn.color] || BOTTOM_NARRATION.colors.black

@@ -1,4 +1,3 @@
-.dropzone-icon{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:12px;background:#c9a2271f;color:var(--gold-bright)}
 .dropzone-icon .icon{width:20px;height:20px}
 .dropzone-icon-sm{width:36px;height:36px;border-radius:10px;background:#eee4cd12;color:var(--gold-bright)}
 .dropzone-icon-sm .icon{width:18px;height:18px}
@@ -127,3 +126,5 @@ to{opacity:1;transform:translateY(0)}
 .add-bar.is-warning .add-info strong{color:#ffb4a8}
 .queue-card{scroll-margin-top:14px}
 .queue-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.queue-head .card-head{flex:1;margin-bottom:13px}
+.queue-head-actions{flex:none;padding-top:2px}
