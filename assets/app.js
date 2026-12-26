@@ -91,6 +91,7 @@
   let draftWriting = false;
   let draftPromise = null;
   let draftTimer = null;
+  let draftFailureShown = false;
   let queueRenderToken = 0;
   let globalRefreshTimer = null;
   let globalRefreshLabels = false;
@@ -433,45 +434,93 @@
     });
   }
 
+  function isRecoverableStorageError(error) {
+    if (!error) return false;
+    const name = error.name || '';
+    if (name === 'InvalidStateError' || name === 'UnknownError' || name === 'AbortError') return true;
+    return String(error.message || '') === 'Penyimpanan dibatalkan';
+  }
+
+  function resetDb(connection) {
+    if (connection && db !== connection) return;
+    if (db) {
+      try { db.close(); } catch (error) { /* abaikan */ }
+    }
+    db = null;
+  }
+
+  // Buka ulang koneksi IndexedDB bila perlu. Chrome dapat menutup koneksi setelah
+  // error penyimpanan atau saat PWA dilanjutkan dari latar belakang. Koneksi lama
+  // tidak boleh dipakai lagi; semua operasi melewati ensureDb().
+  async function ensureDb() {
+    if (db) return db;
+    const connection = await openDatabase();
+    db = connection;
+    connection.onclose = () => { if (db === connection) db = null; };
+    connection.onversionchange = () => {
+      try { connection.close(); } catch (error) { /* abaikan */ }
+      if (db === connection) db = null;
+    };
+    return connection;
+  }
+
+  function runStorage(store, mode, perform, allowRetry) {
+    return (async () => {
+      const connection = await ensureDb();
+      try {
+        return await new Promise((resolve, reject) => {
+          let tx;
+          try {
+            tx = connection.transaction(store, mode);
+          } catch (error) {
+            reject(error);
+            return;
+          }
+          let result;
+          tx.oncomplete = () => resolve(result);
+          tx.onerror = () => reject(tx.error || new Error('Gagal mengakses ' + store));
+          tx.onabort = () => reject(tx.error || new Error('Penyimpanan dibatalkan'));
+          try {
+            perform(tx.objectStore(store), (value) => { result = value; });
+          } catch (error) {
+            try { tx.abort(); } catch (abortError) { /* abaikan */ }
+            reject(error);
+          }
+        });
+      } catch (error) {
+        if (allowRetry !== false && isRecoverableStorageError(error)) {
+          resetDb(connection);
+          return runStorage(store, mode, perform, false);
+        }
+        throw error;
+      }
+    })();
+  }
+
   function dbGetAll(store) {
-    if (!db) return Promise.resolve([]);
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(store, 'readonly');
-      const req = tx.objectStore(store).getAll();
-      req.onsuccess = () => resolve(req.result || []);
-      req.onerror = () => reject(req.error || new Error('Gagal membaca ' + store));
+    return runStorage(store, 'readonly', (objectStore, setResult) => {
+      const req = objectStore.getAll();
+      req.onsuccess = () => setResult(req.result || []);
     });
   }
 
   function dbGet(store, key) {
-    if (!db) return Promise.resolve(undefined);
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(store, 'readonly');
-      const req = tx.objectStore(store).get(key);
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error || new Error('Gagal membaca ' + store));
+    return runStorage(store, 'readonly', (objectStore, setResult) => {
+      const req = objectStore.get(key);
+      req.onsuccess = () => setResult(req.result);
     });
   }
 
   function dbPut(store, value) {
-    if (!db) return Promise.reject(new Error('Penyimpanan browser tidak tersedia'));
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(store, 'readwrite');
-      tx.objectStore(store).put(value);
-      tx.oncomplete = () => resolve(true);
-      tx.onerror = () => reject(tx.error || new Error('Gagal menyimpan ' + store));
-      tx.onabort = () => reject(tx.error || new Error('Penyimpanan dibatalkan'));
-    });
+    return runStorage(store, 'readwrite', (objectStore) => {
+      objectStore.put(value);
+    }).then(() => true);
   }
 
   function dbDelete(store, key) {
-    if (!db) return Promise.resolve(false);
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(store, 'readwrite');
-      tx.objectStore(store).delete(key);
-      tx.oncomplete = () => resolve(true);
-      tx.onerror = () => reject(tx.error || new Error('Gagal menghapus ' + store));
-    });
+    return runStorage(store, 'readwrite', (objectStore) => {
+      objectStore.delete(key);
+    }).then(() => true);
   }
 
   async function kvGet(key) {
@@ -480,7 +529,6 @@
   }
 
   async function kvSet(key, value) {
-    if (!db) throw new Error('Penyimpanan browser tidak tersedia');
     await dbPut('kv', { key, value });
   }
 
@@ -708,7 +756,7 @@
   }
 
   function queueDraftSave() {
-    if (!state.initialized || !db) return;
+    if (!state.initialized || (storageError && !db)) return;
     draftDirty = true;
     setSaveIndicator('saving');
     clearTimeout(draftTimer);
@@ -717,13 +765,13 @@
 
   async function flushDraft(force) {
     clearTimeout(draftTimer);
-    if (!db) {
-      setSaveIndicator(storageError ? 'error' : 'ready');
-      return;
-    }
+    if (!state.initialized) return;
     if (force) draftDirty = true;
     if (draftWriting) return draftPromise;
-    if (!draftDirty) return;
+    if (!draftDirty) {
+      if (db) setSaveIndicator('ready');
+      return;
+    }
     setSaveIndicator('saving');
     draftPromise = (async () => {
       draftWriting = true;
@@ -733,12 +781,21 @@
           const record = buildDraftRecord();
           await dbPut('kv', { key: 'draft', value: record });
         }
+        draftFailureShown = false;
+        storageError = false;
         setSaveIndicator('ready');
       } catch (error) {
         console.warn('Draf gagal disimpan', error);
         draftDirty = false;
         setSaveIndicator('error');
-        showToast('Perubahan tidak dapat disimpan di browser ini. Periksa ruang penyimpanan.', 'error');
+        if (!draftFailureShown) {
+          draftFailureShown = true;
+          const name = error && error.name ? error.name : '';
+          const quota = name === 'QuotaExceededError' || name === 'NS_ERROR_DOM_QUOTA_REACHED';
+          showToast(quota
+            ? 'Ruang penyimpanan browser untuk aplikasi ini penuh. Hapus beberapa halaman dari antrean, lalu coba lagi.'
+            : 'Perubahan belum tersimpan karena penyimpanan browser sempat terputus. Aplikasi akan mencoba menyimpan lagi otomatis.', 'error');
+        }
       } finally {
         draftWriting = false;
         draftPromise = null;
@@ -748,7 +805,7 @@
   }
 
   async function saveDraftNow() {
-    if (!db) return;
+    if (storageError && !db) return;
     draftDirty = true;
     await flushDraft(true);
   }
@@ -2867,7 +2924,7 @@
     scheduleRedraw();
 
     try {
-      db = await openDatabase();
+      await ensureDb();
     } catch (error) {
       console.warn('IndexedDB tidak tersedia', error);
       db = null;
