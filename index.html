@@ -48,6 +48,7 @@
 <symbol id="i-align-justify" viewBox="0 0 24 24"><path d="M4 6h16M4 11h16M4 16h16M4 21h16"/></symbol>
 <symbol id="i-zoom-in" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M8 11h6M11 8v6"/></symbol>
 <symbol id="i-zoom-out" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M8 11h6"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
 </svg>
 <header class="topbar">
 <a class="brand" href="./" aria-label="Jessie Page Builder">
@@ -126,6 +127,9 @@
 <p class="preview-hint" id="previewHint">Unggah template untuk memulai.</p>
 </div>
 <div class="preview-actions">
+<button class="btn btn-outline btn-sm" id="previewOpenBtn" type="button" disabled title="Lihat hasil akhir sebelum diunduh">
+<svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg><span>Preview</span>
+</button>
 <button class="btn btn-outline btn-sm" id="exportCurrentBtn" type="button" disabled>
 <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg><span>Unduh PNG</span>
 </button>
@@ -139,7 +143,7 @@
 <h1 class="welcome-title" id="welcomeTitle">Susun halaman, <em>tanpa menyentuh template.</em></h1>
 <p class="welcome-text">Template final menjadi latar yang tidak bisa diubah. Tugasmu hanya mengisi header, foto, teks, dan nomor halaman — semuanya diproses di perangkat ini.</p>
 </section>
-<section class="card page-mode-card" aria-labelledby="pageModeTitle">
+<section class="card page-mode-card" id="pageModeCard" aria-labelledby="pageModeTitle">
 <div class="card-head">
 <span class="card-step" aria-hidden="true"><svg class="icon"><use href="#i-layout"></use></svg></span>
 <div>
@@ -213,6 +217,16 @@
 </div>
 <button class="btn btn-outline btn-sm" id="replaceTemplateBtn" type="button">Ganti Template</button>
 </div>
+<div class="template-presets">
+<button class="template-preset" id="builtinNoPhotoBtn" type="button" aria-pressed="false" title="Pakai template bawaan tanpa foto utama">
+<span class="template-preset-thumb" aria-hidden="true"><img src="assets/template-tanpa-foto.jpg" alt="" width="40" height="50" loading="lazy"></span>
+<span class="template-preset-copy">
+<strong>Tanpa Foto</strong>
+<span>Template teks tanpa area gambar. Foto utama tidak wajib diunggah.</span>
+</span>
+<span class="template-preset-state" id="builtinNoPhotoState">Pakai</span>
+</button>
+</div>
 <div class="template-version-row">
 <button class="btn btn-ghost btn-sm" id="restoreTemplateBtn" type="button" disabled>
 <svg class="icon" aria-hidden="true"><use href="#i-reset"></use></svg><span>Gunakan versi sebelumnya</span>
@@ -220,6 +234,7 @@
 <span class="hint-inline" id="restoreTemplateHint">Belum ada versi sebelumnya.</span>
 </div>
 </div>
+<p class="field-hint" id="noPhotoHint" hidden>Template Tanpa Foto aktif: foto utama dan mode Full Photo tidak dipakai. Teks dan judul disusun memenuhi halaman tanpa ruang kosong bekas foto.</p>
 </section>
 <section class="card" aria-labelledby="headerTitle">
 <div class="card-head">
@@ -296,7 +311,7 @@
 <p>Foto, narasi, dialog, dan nomor halaman untuk halaman yang sedang dikerjakan.</p>
 </div>
 </div>
-<div class="subhead subhead-first">
+<div class="subhead subhead-first" id="photoSubhead">
 <span>Foto utama</span>
 <small>Area foto mengikuti kalibrasi bingkai template · mode cover, tidak pernah diregangkan.</small>
 </div>
@@ -343,7 +358,7 @@
 </div>
 <p class="field-hint">Reset posisi &amp; zoom mengembalikan foto ke posisi dan ukuran awal.</p>
 </div>
-<div class="calibration-area">
+<div class="calibration-area" id="calibrationArea">
 <div class="calibration-actions">
 <button class="btn btn-ghost btn-xs" id="calibrationToggleBtn" type="button" aria-expanded="false" aria-controls="calibrationPanel">
 <svg class="icon" aria-hidden="true"><use href="#i-layout"></use></svg><span>Kalibrasi Area Foto</span>
@@ -672,6 +687,24 @@
 </footer>
 </div>
 </main>
+<dialog class="preview-modal" id="previewDialog" aria-labelledby="previewModalTitle">
+<div class="preview-modal-inner">
+<div class="preview-modal-head">
+<div>
+<p class="preview-modal-kicker">Preview Hasil Akhir</p>
+<h2 id="previewModalTitle">Sama dengan hasil unduhan</h2>
+</div>
+<button class="btn btn-outline btn-sm" id="previewCloseBtn" type="button">Tutup</button>
+</div>
+<div class="preview-modal-stage">
+<canvas id="previewModalCanvas" width="2500" height="3125" role="img" aria-label="Preview hasil akhir halaman"></canvas>
+</div>
+<div class="preview-modal-foot">
+<p class="preview-modal-note" id="previewModalNote">Pratinjau ini memakai ukuran, font, warna, dan susunan yang sama dengan hasil unduhan.</p>
+<span class="preview-meta" id="previewModalMeta">2500 × 3125 px</span>
+</div>
+</div>
+</dialog>
 <dialog class="modal" id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
 <form method="dialog">
 <span class="modal-icon" aria-hidden="true"><svg class="icon"><use href="#i-trash"></use></svg></span>

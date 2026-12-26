@@ -18,6 +18,9 @@
   const ALLOWED_MIME = new Set(['image/png', 'image/jpeg', 'image/webp']);
   const TEXT_COLORS = ['#EEE4CD', '#FFFFFF', '#C9A227', '#101010'];
   const BOTTOM_NARRATION_FONTS = ['EB Garamond', 'Playfair Display', 'Lora', 'Crimson Pro', 'Cormorant Garamond'];
+  const BUILTIN_NO_PHOTO_ID = 'builtin-no-photo';
+  const BUILTIN_NO_PHOTO_NAME = 'Tanpa Foto';
+  const BUILTIN_NO_PHOTO_URL = 'assets/template-tanpa-foto.jpg';
   const EXPORT_FORMATS = Object.freeze({
     png: { mime: 'image/png', ext: 'png', label: 'PNG', quality: undefined },
     jpg: { mime: 'image/jpeg', ext: 'jpg', label: 'JPG', quality: 0.92 },
@@ -116,7 +119,10 @@
     'exportResolution', 'restoreTemplateBtn', 'restoreTemplateHint',
     'fullPhotoPanel', 'fullPhotoBgGroup', 'resetZoomBtn', 'bottomNarrationToggle',
     'bottomNarrationInput', 'bottomNarrationWarning', 'bottomNarrationInfo', 'bottomNarrationFont',
-    'bottomNarrationSize', 'bottomNarrationSizeVal', 'bottomNarrationItalic'
+    'bottomNarrationSize', 'bottomNarrationSizeVal', 'bottomNarrationItalic',
+    'builtinNoPhotoBtn', 'builtinNoPhotoState', 'noPhotoHint', 'pageModeCard', 'photoSubhead',
+    'calibrationArea', 'previewOpenBtn', 'previewDialog', 'previewCloseBtn', 'previewModalCanvas',
+    'previewModalMeta', 'previewModalNote'
   ];
 
   function cacheElements() {
@@ -572,6 +578,7 @@
       },
       photo: state.photo ? { blob: state.photo.blob, name: state.photo.name, type: state.photo.type } : null,
       photoView: { ...state.photoView },
+      noPhoto: isNoPhotoTemplate(),
       pageMode: state.pageMode === 'full' ? 'full' : 'standard',
       fullPhotoFill: st.fullPhotoFill === 'fit' ? 'fit' : 'fill',
       fullPhotoBg: st.fullPhotoBg === 'white' ? 'white' : 'black',
@@ -598,7 +605,17 @@
   }
 
   function plainTemplate(tpl) {
-    return { id: tpl.id, name: tpl.name, type: tpl.type, blob: tpl.blob, width: tpl.width, height: tpl.height, createdAt: tpl.createdAt };
+    return {
+      id: tpl.id,
+      name: tpl.name,
+      type: tpl.type,
+      blob: tpl.blob,
+      width: tpl.width,
+      height: tpl.height,
+      createdAt: tpl.createdAt,
+      builtin: tpl.builtin === true,
+      noPhoto: tpl.noPhoto === true
+    };
   }
 
   function plainPage(page) {
@@ -835,6 +852,7 @@
         pageMode: rec.pageMode === 'full' ? 'full' : 'standard',
         fullPhotoFill: rec.fullPhotoFill === 'fit' ? 'fit' : 'fill',
         fullPhotoBg: rec.fullPhotoBg === 'white' ? 'white' : 'black',
+        noPhoto: rec.noPhoto === true || tpl.noPhoto === true,
         bottomNarration: sanitizeBottomNarration(rec.bottomNarration),
         pageNumber: normalizePageNumberText(rec.pageNumber, 1),
         narration: String(rec.narration == null ? '' : rec.narration),
@@ -880,12 +898,26 @@
     });
   }
 
+  function isNoPhotoTemplate() {
+    return !!(state.template && state.template.noPhoto === true);
+  }
+
   function syncPageModeControls() {
+    const noPhoto = isNoPhotoTemplate();
     const full = state.pageMode === 'full';
-    if (els.fullPhotoPanel) els.fullPhotoPanel.hidden = !full;
+    if (els.pageModeCard) els.pageModeCard.hidden = noPhoto;
+    if (els.noPhotoHint) els.noPhotoHint.hidden = !noPhoto;
+    if (els.builtinNoPhotoBtn) {
+      els.builtinNoPhotoBtn.setAttribute('aria-pressed', String(noPhoto));
+      if (els.builtinNoPhotoState) els.builtinNoPhotoState.textContent = noPhoto ? 'Aktif' : 'Pakai';
+    }
+    if (els.fullPhotoPanel) els.fullPhotoPanel.hidden = noPhoto || !full;
     if (els.fullPhotoBgGroup) els.fullPhotoBgGroup.hidden = state.settings.fullPhotoFill !== 'fit';
+    if (els.photoSubhead) els.photoSubhead.hidden = noPhoto;
+    if (els.calibrationArea) els.calibrationArea.hidden = noPhoto || full;
+    if (els.photoInput) els.photoInput.disabled = noPhoto;
     const calibration = document.querySelector('.calibration-area');
-    if (calibration) calibration.hidden = full;
+    if (calibration) calibration.hidden = noPhoto || full;
   }
 
   function applySettingsToControls() {
@@ -1002,7 +1034,9 @@
     els.templateDropzone.hidden = !!tpl;
     if (tpl) {
       els.templateName.textContent = tpl.name || 'Template';
-      els.templateMeta.textContent = tpl.width + ' × ' + tpl.height + ' px · ' + formatBytes(tpl.blob.size);
+      els.templateMeta.textContent = tpl.builtin
+        ? 'Template bawaan · ' + tpl.width + ' × ' + tpl.height + ' px'
+        : tpl.width + ' × ' + tpl.height + ' px · ' + formatBytes(tpl.blob.size);
     }
   }
 
@@ -1023,8 +1057,9 @@
   function syncPhotoUI() {
     const photo = state.photo;
     if (!els.photoLoaded || !els.photoDropzone) return;
-    els.photoLoaded.hidden = !photo;
-    els.photoDropzone.hidden = !!photo;
+    const noPhoto = isNoPhotoTemplate();
+    els.photoLoaded.hidden = !photo || noPhoto;
+    els.photoDropzone.hidden = !!photo || noPhoto;
     if (photo) {
       if (els.photoThumb.getAttribute('src') !== photo.thumbUrl) els.photoThumb.src = photo.thumbUrl;
       els.photoThumb.alt = 'Pratinjau ' + photo.name;
@@ -1107,6 +1142,7 @@
 
     if (els.addToQueueBtn) els.addToQueueBtn.disabled = !canAdd;
     if (els.exportCurrentBtn) els.exportCurrentBtn.disabled = !canExportCurrent;
+    if (els.previewOpenBtn) els.previewOpenBtn.disabled = !hasTemplate;
     if (els.overflowAlert) els.overflowAlert.hidden = !overflow;
     if (els.previewHint) els.previewHint.hidden = overflow;
     if (els.addBar) {
@@ -1175,9 +1211,10 @@
       }
     }
 
-    const m = R.getMetrics(W, H, state.photoFrame, state.pageMode);
-    const showGuide = !!tpl && !state.photo;
-    const showHit = !!tpl && !!state.photo;
+    const noPhoto = isNoPhotoTemplate();
+    const m = R.getMetrics(W, H, state.photoFrame, noPhoto ? 'standard' : state.pageMode, noPhoto);
+    const showGuide = !!tpl && !state.photo && !noPhoto;
+    const showHit = !!tpl && !!state.photo && !noPhoto;
     if (els.photoGuide) els.photoGuide.hidden = !showGuide;
     if (els.photoHit) els.photoHit.hidden = !showHit;
     if (els.previewEmpty) els.previewEmpty.hidden = !!tpl;
@@ -1192,13 +1229,16 @@
     if (els.previewHint && !state.overflow) {
       els.previewHint.textContent = !tpl
         ? 'Unggah template untuk memulai.'
-        : !state.photo
-          ? 'Ketuk area foto di pratinjau untuk menambahkan foto utama.'
-          : state.pageMode === 'full'
-            ? 'Cubit di pratinjau atau pakai slider zoom. Setelah zoom, geser foto di dalam area.'
-            : 'Geser foto di bingkai untuk mengatur posisi · cubit atau scroll untuk zoom.';
+        : noPhoto
+          ? 'Template Tanpa Foto: isi header, narasi, dialog, dan nomor halaman.'
+          : !state.photo
+            ? 'Ketuk area foto di pratinjau untuk menambahkan foto utama.'
+            : state.pageMode === 'full'
+              ? 'Cubit di pratinjau atau pakai slider zoom. Setelah zoom, geser foto di dalam area.'
+              : 'Geser foto di bingkai untuk mengatur posisi · cubit atau scroll untuk zoom.';
     }
     updateReadiness();
+    renderPreviewModalNow();
   }
 
   function scheduleRedraw() {
@@ -1220,6 +1260,56 @@
       return;
     }
     drawPreviewNow();
+  }
+
+  // ---------- Preview hasil akhir ----------
+  function previewExportSize() {
+    const tpl = state.template;
+    const target = exportResolutionSize();
+    if (target) return target;
+    return { width: tpl ? tpl.width : REF_W, height: tpl ? tpl.height : REF_H };
+  }
+
+  // Gambar ulang Preview memakai fungsi render yang sama dengan ekspor.
+  function renderPreviewModalNow() {
+    const dialog = els.previewDialog;
+    if (!dialog || !dialog.open) return;
+    const canvas = els.previewModalCanvas;
+    const tpl = state.template;
+    if (!canvas || !tpl || !tpl.img) return;
+    const size = previewExportSize();
+    const W = size.width;
+    const H = size.height;
+    if (canvas.width !== W || canvas.height !== H) {
+      canvas.width = W;
+      canvas.height = H;
+    }
+    const ctx = canvas.getContext('2d');
+    const page = buildPageFromState();
+    page.pageNumber = normalizePageNumberText(els.pageNumberInput ? els.pageNumberInput.value : state.pageNumber, 1);
+    R.renderPage(ctx, page, tpl.img, state.photo ? state.photo.img : null, W, H, state.photoFrame);
+    const format = exportFormatMeta(state.settings.exportFormat);
+    if (els.previewModalMeta) els.previewModalMeta.textContent = W + ' × ' + H + ' px · ' + format.label;
+  }
+
+  async function openPreviewModal() {
+    const dialog = els.previewDialog;
+    if (!state.template || !dialog) return;
+    const families = new Set([state.settings.font]);
+    if (state.settings.bottomNarrationEnabled) families.add(state.settings.bottomNarrationFont);
+    await Promise.all(Array.from(families).map(loadFont));
+    renderPreviewModalNow();
+    if (typeof dialog.showModal === 'function') {
+      if (!dialog.open) dialog.showModal();
+    } else {
+      dialog.setAttribute('open', '');
+    }
+    renderPreviewModalNow();
+  }
+
+  function closePreviewModal() {
+    const dialog = els.previewDialog;
+    if (dialog && dialog.open && typeof dialog.close === 'function') dialog.close();
   }
 
   // ---------- Template ----------
@@ -1266,6 +1356,8 @@
       state.template = record;
       await cleanupTemplates();
       syncTemplateUI();
+      syncPhotoUI();
+      syncPageModeControls();
       syncRestoreButton();
       scheduleRedraw();
       if (stored) showToast('Template siap digunakan.');
@@ -1282,6 +1374,74 @@
   function openTemplatePicker() {
     if (state.editingTemplate) return;
     els.templateInput.click();
+  }
+
+  async function loadBuiltinNoPhotoTemplate() {
+    const cached = state.templates.get(BUILTIN_NO_PHOTO_ID);
+    if (cached && cached.img) return cached;
+    const response = await fetch(BUILTIN_NO_PHOTO_URL, { cache: 'force-cache' });
+    if (!response.ok) throw new Error('Template bawaan tidak dapat dimuat.');
+    const blob = await response.blob();
+    const type = inferMime(blob) || 'image/jpeg';
+    const img = await loadImageFromBlob(blob);
+    const record = {
+      id: BUILTIN_NO_PHOTO_ID,
+      name: BUILTIN_NO_PHOTO_NAME,
+      type,
+      blob,
+      width: img.naturalWidth,
+      height: img.naturalHeight,
+      createdAt: 0,
+      img,
+      builtin: true,
+      noPhoto: true
+    };
+    state.templates.set(record.id, record);
+    return record;
+  }
+
+  async function useBuiltinNoPhotoTemplate() {
+    if (state.editingTemplate) return;
+    if (state.template && state.template.id === BUILTIN_NO_PHOTO_ID) {
+      showToast('Template Tanpa Foto sudah aktif.');
+      return;
+    }
+    state.editingTemplate = true;
+    els.templateArea.classList.add('is-busy');
+    try {
+      if (state.template) {
+        state.previousTemplateId = state.template.id;
+        state.previousSettings = { ...state.settings };
+        if (db) {
+          try {
+            await kvSet('previousTemplateId', state.previousTemplateId);
+            await kvSet('previousSettings', state.previousSettings);
+          } catch (error) { console.warn(error); }
+        }
+      }
+      const record = await loadBuiltinNoPhotoTemplate();
+      if (db) {
+        try {
+          await dbPut('templates', plainTemplate(record));
+          await kvSet('lastTemplateId', record.id);
+        } catch (error) { console.warn('Template bawaan gagal disimpan permanen', error); }
+      }
+      state.template = record;
+      await cleanupTemplates();
+      syncTemplateUI();
+      syncPhotoUI();
+      syncPageModeControls();
+      syncRestoreButton();
+      scheduleRedraw();
+      queueDraftSave();
+      showToast('Template Tanpa Foto aktif. Foto utama tidak wajib diunggah.');
+    } catch (error) {
+      console.warn(error);
+      showToast('Template Tanpa Foto gagal dimuat. Periksa koneksi lalu coba lagi.', 'error');
+    } finally {
+      state.editingTemplate = false;
+      els.templateArea.classList.remove('is-busy');
+    }
   }
 
   async function restorePreviousSettings() {
@@ -1311,6 +1471,7 @@
 
   // ---------- Foto ----------
   async function handlePhotoFile(file) {
+    if (isNoPhotoTemplate()) return;
     const mime = validateImageFile(file, 'Foto');
     if (!mime || state.editingPhoto) return;
     state.editingPhoto = true;
@@ -1341,7 +1502,7 @@
   }
 
   function openPhotoPicker() {
-    if (state.editingPhoto) return;
+    if (state.editingPhoto || isNoPhotoTemplate()) return;
     els.photoInput.click();
   }
 
@@ -1763,6 +1924,7 @@
       pageMode: snapshot.pageMode,
       fullPhotoFill: snapshot.fullPhotoFill,
       fullPhotoBg: snapshot.fullPhotoBg,
+      noPhoto: snapshot.noPhoto === true,
       bottomNarration: snapshot.bottomNarration,
       narration: snapshot.narration,
       dialogs: snapshot.dialogs,
@@ -1938,6 +2100,8 @@
     syncPhotoUI();
     renderDialogs();
     syncTemplateUI();
+    syncPhotoUI();
+    syncPageModeControls();
     await cleanupTemplates();
     await saveDraftNow();
     renderQueue();
@@ -2252,6 +2416,14 @@
       els.templateInput.value = '';
       if (file) await handleTemplateFile(file);
     });
+    if (els.builtinNoPhotoBtn) els.builtinNoPhotoBtn.addEventListener('click', useBuiltinNoPhotoTemplate);
+    if (els.previewOpenBtn) els.previewOpenBtn.addEventListener('click', openPreviewModal);
+    if (els.previewCloseBtn) els.previewCloseBtn.addEventListener('click', closePreviewModal);
+    if (els.previewDialog) {
+      els.previewDialog.addEventListener('click', (event) => {
+        if (event.target === els.previewDialog) closePreviewModal();
+      });
+    }
     els.replaceTemplateBtn.addEventListener('click', openTemplatePicker);
     els.emptyUploadBtn.addEventListener('click', openTemplatePicker);
     els.templateDropzone.addEventListener('click', openTemplatePicker);

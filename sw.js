@@ -1,7 +1,7 @@
 /* Jessie Page Builder — service worker
  * Naikkan CACHE_VERSION setiap ada perubahan file apa pun.
  */
-const CACHE_VERSION = 18;
+const CACHE_VERSION = 19;
 const CACHE_NAME = `jessie-builder-v${CACHE_VERSION}`;
 
 const APP_SHELL = [
@@ -12,6 +12,7 @@ const APP_SHELL = [
   './assets/styles-2.css',
   './assets/styles-3.css',
   './assets/render.js',
+  './assets/template-tanpa-foto.jpg',
   './assets/zip.js',
   './assets/app-part1.js',
   './assets/app-part2.js',

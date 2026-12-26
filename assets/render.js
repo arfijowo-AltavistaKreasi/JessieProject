@@ -84,20 +84,19 @@
 
   // Koordinat layout untuk ukuran template W x H.
   // sx = skala horizontal, sy = skala vertikal. Area foto memakai kalibrasi yang diskalakan proporsional.
-  function getMetrics(W, H, photoFrame, pageMode) {
+  function getMetrics(W, H, photoFrame, pageMode, noPhoto) {
     const sx = W / REF_W;
     const sy = H / REF_H;
-    const full = pageMode === 'full';
+    const textOnly = noPhoto === true;
+    const full = !textOnly && pageMode === 'full';
     const f = resolvePhotoFrame(photoFrame);
     const frame = full
       ? { x: FULL_PHOTO_FRAME.x * sx, y: FULL_PHOTO_FRAME.y * sy, w: FULL_PHOTO_FRAME.w * sx, h: FULL_PHOTO_FRAME.h * sy }
       : { x: f.x * sx, y: f.y * sy, w: f.w * sx, h: f.h * sy };
-    const text = {
-      x: 275 * sx,
-      y: 1660 * sy,
-      w: 1950 * sx,
-      h: 980 * sy
-    };
+    // Template tanpa foto: area teks memakai ruang dari bawah header sampai di atas footer.
+    const text = textOnly
+      ? { x: 275 * sx, y: 490 * sy, w: 1950 * sx, h: 2100 * sy }
+      : { x: 275 * sx, y: 1660 * sy, w: 1950 * sx, h: 980 * sy };
     const header = {
       cx: 1250 * sx,
       labelY: 210 * sy,
@@ -109,7 +108,7 @@
       y: 2860 * sy,
       w: 150 * sx
     };
-    return { W, H, sx, sy, frame, text, header, pageNumber, pageMode: full ? 'full' : 'standard' };
+    return { W, H, sx, sy, frame, text, header, pageNumber, pageMode: full ? 'full' : 'standard', noPhoto: textOnly };
   }
 
   // Geometri foto: cover (fill) atau contain (fit) + zoom + offset. Offset disimpan ternormalisasi (-1..1).
@@ -238,7 +237,7 @@
 
   // Susun operasi gambar untuk area teks utama dan hitung overflow.
   function layoutPageText(ctx, page, W, H) {
-    const m = getMetrics(W, H);
+    const m = getMetrics(W, H, null, page.pageMode, page.noPhoto === true);
     const sc = m.sx;
     const st = page.settings || {};
     const align = st.align === 'justify' ? 'justify' : 'left';
@@ -347,12 +346,22 @@
     }
 
     const totalHeight = Math.max(0, y - top);
+    const overflow = totalHeight > m.text.h + 0.5;
+    // Template tanpa foto: blok teks diletakkan di tengah area agar halaman tetap seimbang.
+    const centered = m.noPhoto === true && totalHeight > 0 && !overflow;
+    const offset = centered ? (m.text.h - totalHeight) / 2 : 0;
+    if (offset > 0.5) {
+      for (let oi = 0; oi < ops.length; oi++) {
+        if (ops[oi].kind === 'line') ops[oi].baselineY += offset;
+        else if (ops[oi].kind === 'separator') ops[oi].cy += offset;
+      }
+    }
     return {
       ops,
       totalHeight,
-      overflow: totalHeight > m.text.h + 0.5,
-      startY: top,
-      endY: top + totalHeight
+      overflow,
+      startY: top + offset,
+      endY: top + offset + totalHeight
     };
   }
 
@@ -716,14 +725,15 @@
       drawPlaceholderBase(ctx, W, H);
     }
 
-    const fullPhoto = page.pageMode === 'full';
-    const m = getMetrics(W, H, photoFrame, fullPhoto ? 'full' : 'standard');
+    const noPhoto = page.noPhoto === true;
+    const fullPhoto = !noPhoto && page.pageMode === 'full';
+    const m = getMetrics(W, H, photoFrame, fullPhoto ? 'full' : 'standard', noPhoto);
     let layout = { ops: [], totalHeight: 0, overflow: false };
 
     if (!fullPhoto) {
       drawHeader(ctx, page, m);
 
-      if (page.photo && photoImg) drawPhoto(ctx, page, photoImg, m);
+      if (!noPhoto && page.photo && photoImg) drawPhoto(ctx, page, photoImg, m);
 
       layout = layoutPageText(ctx, page, W, H);
       if (layout.ops.length > 0) {
