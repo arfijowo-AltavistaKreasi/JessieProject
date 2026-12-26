@@ -347,15 +347,8 @@
 
     const totalHeight = Math.max(0, y - top);
     const overflow = totalHeight > m.text.h + 0.5;
-    // Template tanpa foto: blok teks diletakkan di tengah area agar halaman tetap seimbang.
-    const centered = m.noPhoto === true && totalHeight > 0 && !overflow;
-    const offset = centered ? (m.text.h - totalHeight) / 2 : 0;
-    if (offset > 0.5) {
-      for (let oi = 0; oi < ops.length; oi++) {
-        if (ops[oi].kind === 'line') ops[oi].baselineY += offset;
-        else if (ops[oi].kind === 'separator') ops[oi].cy += offset;
-      }
-    }
+    // Template tanpa foto: teks rata atas, mulai tepat di bawah header.
+    const offset = 0;
     return {
       ops,
       totalHeight,
